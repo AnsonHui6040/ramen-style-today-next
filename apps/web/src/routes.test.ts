@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { pageFromPath, pathFor } from './App.js'
+import { pageFromPath, pathFor } from './routes.js'
 
 const pagesBasePath = '/ramen-style-today-next/'
 
