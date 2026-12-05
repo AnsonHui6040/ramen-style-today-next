@@ -22,10 +22,12 @@ export const documentationSourceFile =
   'packages/classification-core/src/definitions/questions.ts'
 
 export const documentationDetectedConsumers = [
-  'apps/web/src/App.tsx',
   'apps/web/src/catalog-adapter.ts',
+  'apps/web/src/confidence-adapter.ts',
   'apps/web/src/finder-adapter.ts',
   'apps/web/src/questionnaire.ts',
+  'apps/web/src/quiz-session.ts',
+  'apps/web/src/results-presentation.ts',
   'apps/web/src/runtime.ts',
   'apps/web/src/web-persistence.ts',
   'tools/parity/eligibility/parity.ts',
