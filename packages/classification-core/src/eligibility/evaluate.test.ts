@@ -84,7 +84,21 @@ describe('evaluateEligibility', () => {
         .map(({ styleId }) => styleId)
         .filter((styleId) => !['chicken-chintan', 'chicken-paitan'].includes(styleId)),
     )
-    expect(result.outcome.selectedPrimaryResults[2]?.confidence).toBeNull()
+    // Legacy recomputes confidence over the eligible displayed list after exclusions.
+    expect(result.outcome.selectedPrimaryResults.every(({ confidence }) => (
+      typeof confidence === 'number'
+    ))).toBe(true)
+    expect(result.outcome.blockedCandidates.every(({ confidence, confidenceTrace }) => (
+      confidence === null && confidenceTrace === null
+    ))).toBe(true)
+    const [first, second, third] = result.outcome.selectedPrimaryResults
+    expect(first!.confidenceTrace?.nextScore).toBe(second!.score)
+    expect(second!.confidenceTrace?.nextScore).toBe(third!.score)
+    expect(third!.confidenceTrace?.nextScore).toBe(
+      third!.score - classificationModel.policy.confidence.lastResultGap,
+    )
+    expect(result.outcome.selectedPrimaryResults.map(({ displayPosition }) => displayPosition))
+      .toEqual([0, 1, 2])
     const trace = result.outcome.trace.candidateEvaluations
       .find(({ styleId }) => styleId === 'chicken-chintan')!
     expect(trace.evaluatedRestrictionTagIds).toEqual(['chicken'])
@@ -271,5 +285,69 @@ describe('evaluateEligibility', () => {
     expect(outcome.selectedAlternatives).toEqual([])
     expect(outcome.blockedCandidates).toHaveLength(18)
     expect(outcome.trace.noEligibleCandidate).toBe(true)
+  })
+})
+
+describe('legacy-observed displayed confidence', () => {
+  function legacyExample(answers: Record<string, readonly string[]>) {
+    const scored = scoreCompletedAnswers(classificationModel, answers as unknown as CompletedAnswers)
+    if (!scored.ok) throw new Error('legacy example must score')
+    const result = evaluateEligibility(
+      classificationModel,
+      answers as unknown as CompletedAnswers,
+      scored.outcome,
+    )
+    if (!result.ok) throw new Error('legacy example must be eligible')
+    const shown = (candidates: typeof result.outcome.selectedPrimaryResults) => (
+      candidates.map(({ styleId, score, confidence }) => [styleId, score, confidence])
+    )
+    return {
+      primary: shown(result.outcome.selectedPrimaryResults),
+      alternatives: shown(result.outcome.selectedAlternatives),
+      blockedLead: result.outcome.blockedLead
+        && [result.outcome.blockedLead.styleId, result.outcome.blockedLead.score,
+          result.outcome.blockedLead.confidence],
+      lowConfidence: result.outcome.lowConfidence,
+    }
+  }
+
+  test('recomputes confidence over the eligible slice after a blocked lead', () => {
+    // Observed with the legacy scorer at eebf00b: excluding pork removes iekei (105)
+    // and the replacements are re-scored against their new neighbours.
+    expect(legacyExample({
+      form: ['soup'],
+      archetype: ['paitan'],
+      tare: ['shoyu'],
+      source: ['pork'],
+      body: ['rich'],
+      noodle: ['medium-thick-straight'],
+      signature: ['nori-spinach'],
+      exclusions: ['pork'],
+    })).toEqual({
+      primary: [['miso', 79.6, 76], ['sapporo', 79.6, 82], ['chicken-paitan', 75.2, 77]],
+      alternatives: [['konbusui-tsukemen', 40, 38], ['gyokai-tsukemen', 40, 44]],
+      blockedLead: ['iekei', 105, null],
+      lowConfidence: true,
+    })
+  })
+
+  test('keeps the legacy floating-point primary gap below five', () => {
+    // 68.6 - 63.6 === 4.999999999999993 in IEEE-754, so legacy marks it low-confidence
+    // even though both confidence (72) and the rounded gap (5.0) meet the thresholds.
+    expect(legacyExample({
+      form: ['tsukemen'],
+      archetype: ['tsukemen-other'],
+      tare: ['spicy-sesame'],
+      source: ['pork', 'fish-seafood'],
+      body: ['light'],
+      noodle: ['extra-thick'],
+      signature: ['yuzu-citrus'],
+      exclusions: ['none'],
+    })).toEqual({
+      primary: [['gyokai-tsukemen', 68.6, 72], ['konbusui-tsukemen', 63.6, 66]],
+      alternatives: [['taiwan-mazesoba', 58, 64], ['aburasoba', 52, 55], ['miso', 48.2, 52]],
+      blockedLead: null,
+      lowConfidence: true,
+    })
   })
 })

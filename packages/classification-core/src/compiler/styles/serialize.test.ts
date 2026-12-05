@@ -297,6 +297,7 @@ describe('Task 10 compiler and runtime boundaries', () => {
     expect(Object.keys(runtime).sort()).toEqual([
       'applyAnswer',
       'classificationModel',
+      'createClassificationEvaluator',
       'createStoredClassificationPayloadV1',
       'decodeAnswerDraft',
       'evaluateEligibility',

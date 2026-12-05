@@ -21,7 +21,7 @@ import {
   verifyScoreTrace,
 } from './trace.js'
 
-const diagnostics = {
+export const scoringDiagnostics = {
   answers: {
     severity: 'error',
     code: 'SCORING_COMPLETED_ANSWERS_INVALID',
@@ -45,7 +45,7 @@ const diagnostics = {
   },
 } as const satisfies Record<string, ScoringDiagnostic>
 
-function failure(diagnostic: ScoringDiagnostic): ScoreCompletedAnswersResult {
+export function scoringFailure(diagnostic: ScoringDiagnostic): ScoreCompletedAnswersResult {
   return deepFreeze({ ok: false, diagnostics: [diagnostic] }) as ScoreCompletedAnswersResult
 }
 
@@ -57,7 +57,7 @@ function sameMetadata(
   return keys.every((key) => actual[key] === expected[key])
 }
 
-function hasAcceptedIdentity(model: ClassificationModel): boolean {
+export function hasAcceptedScoringIdentity(model: ClassificationModel): boolean {
   try {
     if (model.modelVersion !== acceptedModel.modelVersion) return false
     if (model.dataVersion !== acceptedModel.dataVersion) return false
@@ -184,7 +184,7 @@ function trustedScoringShape(model: ClassificationModel) {
 
 const acceptedScoringShape = trustedScoringShape(acceptedModel)
 
-function assertTrustedStructure(model: ClassificationModel): void {
+export function assertTrustedScoringStructure(model: ClassificationModel): void {
   if (trustedScoringShape(model) !== acceptedScoringShape) {
     throw new ScoringInvariantError()
   }
@@ -303,7 +303,19 @@ function scoreTrusted(
   model: ClassificationModel,
   answers: CompletedAnswers,
 ): ScoringOutcome {
-  assertTrustedStructure(model)
+  assertTrustedScoringStructure(model)
+  return scoreVerifiedModel(model, answers)
+}
+
+/**
+ * Scores validated answers against a model whose identity and trusted structure were
+ * already verified by the caller (the public entry point or a classification evaluator).
+ * The trace is still verified on every call.
+ */
+export function scoreVerifiedModel(
+  model: ClassificationModel,
+  answers: CompletedAnswers,
+): ScoringOutcome {
   const ranked = rankStyleCandidates(
     model.policy,
     answers,
@@ -351,15 +363,15 @@ export function scoreCompletedAnswers(
   model: ClassificationModel,
   input: CompletedAnswers,
 ): ScoreCompletedAnswersResult {
-  if (!hasAcceptedIdentity(model)) return failure(diagnostics.model)
+  if (!hasAcceptedScoringIdentity(model)) return scoringFailure(scoringDiagnostics.model)
   const validation = validateCompletedAnswers(model.questionModel, input)
-  if (!validation.ok) return failure(diagnostics.answers)
+  if (!validation.ok) return scoringFailure(scoringDiagnostics.answers)
   try {
     return deepFreeze({
       ok: true,
       outcome: scoreTrusted(model, validation.answers),
     }) as ScoreCompletedAnswersResult
   } catch {
-    return failure(diagnostics.invariant)
+    return scoringFailure(scoringDiagnostics.invariant)
   }
 }

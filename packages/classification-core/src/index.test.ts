@@ -12,6 +12,7 @@ import type * as RootStyleTypes from './index.js'
 import {
   applyAnswer,
   classificationModel,
+  createClassificationEvaluator,
   createStoredClassificationPayloadV1,
   decodeAnswerDraft,
   evaluateEligibility,
@@ -52,6 +53,7 @@ import type {
 import { restoreClassification as restoreImplementation } from './persistence/restore.js'
 import { scoreCompletedAnswers as scoreImplementation } from './scoring/score.js'
 import { evaluateEligibility as eligibilityImplementation } from './eligibility/evaluate.js'
+import { createClassificationEvaluator as evaluatorImplementation } from './evaluator/create.js'
 
 type SubpathStyleTypeSurface = {
   readonly CompiledAdjustment: SubpathStyleTypes.CompiledAdjustment
@@ -243,6 +245,13 @@ const batch3cRuntimeTypeExports = [
   'EvaluateEligibilityResult',
 ] as const
 
+const evaluatorRuntimeTypeExports = [
+  'ClassificationEvaluator',
+  'CreateClassificationEvaluatorResult',
+  'EvaluateExclusionVariantsResult',
+  'ExclusionVariantsResult',
+] as const
+
 const task10CompilerValueExports = [
   'DiagnosticCollector',
   'classificationDefinition',
@@ -367,6 +376,7 @@ describe('classification-core runtime package', () => {
     expect(Object.keys(runtime).sort()).toEqual([
       'applyAnswer',
       'classificationModel',
+      'createClassificationEvaluator',
       'createStoredClassificationPayloadV1',
       'decodeAnswerDraft',
       'evaluateEligibility',
@@ -380,6 +390,7 @@ describe('classification-core runtime package', () => {
       'styleModel',
       'updatePendingSelection',
     ])
+    expect(createClassificationEvaluator).toBe(evaluatorImplementation)
     expect(createStoredClassificationPayloadV1).toBe(createPayloadImplementation)
     expect(restoreClassification).toBe(restoreImplementation)
     expect(classificationModel).toBe(classificationModelImplementation)
@@ -415,6 +426,7 @@ describe('classification-core runtime package', () => {
       values: [
         'applyAnswer',
         'classificationModel',
+        'createClassificationEvaluator',
         'createStoredClassificationPayloadV1',
         'decodeAnswerDraft',
         'evaluateEligibility',
@@ -433,6 +445,7 @@ describe('classification-core runtime package', () => {
         ...approvedStyleTypeExports,
         ...batch3bRuntimeTypeExports,
         ...batch3cRuntimeTypeExports,
+        ...evaluatorRuntimeTypeExports,
       ].sort(),
     })
     expect(exportedSurface('./compiler/index.ts')).toEqual({

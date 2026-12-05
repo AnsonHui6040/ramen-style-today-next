@@ -1,5 +1,10 @@
 import type { EligibilityRuleId } from './eligibility-policy.js'
-import type { ScoringOutcome, StyleScoreTrace } from './scoring.js'
+import type {
+  ConfidenceTrace,
+  LowConfidenceTrace,
+  ScoringOutcome,
+  StyleScoreTrace,
+} from './scoring.js'
 import type {
   CoreId,
   ExclusionTagId,
@@ -47,7 +52,15 @@ export interface EligibilityCandidate {
   readonly originalRank: number
   readonly originalDisplayPosition: number | null
   readonly score: number
+  /**
+   * Displayed confidence, recomputed with the accepted scoring confidence policy over the
+   * eligible displayed list this candidate belongs to (legacy `withConfidence` after the
+   * exclusion partition). `null` when the candidate is not displayed: blocked candidates,
+   * including the blocked lead, and eligible candidates beyond the selection limit.
+   */
   readonly confidence: number | null
+  readonly confidenceTrace: ConfidenceTrace | null
+  readonly displayPosition: number | null
   readonly scoringTrace: StyleScoreTrace
   readonly decision: 'eligible' | 'blocked'
   readonly reasons: readonly EligibilityReason[]
@@ -104,6 +117,7 @@ export interface EligibilityTrace {
   readonly blockedLeadStyleId: StyleId | null
   readonly noPrimaryEligible: boolean
   readonly noEligibleCandidate: boolean
+  readonly lowConfidence: LowConfidenceTrace
 }
 
 export interface EligibilityOutcome {
@@ -121,6 +135,8 @@ export interface EligibilityOutcome {
   readonly blockedLead: EligibilityCandidate | null
   readonly noPrimaryEligible: boolean
   readonly noEligibleCandidate: boolean
+  /** Legacy low-confidence flag over the eligible displayed primary results. */
+  readonly lowConfidence: boolean
   readonly diagnostics: readonly []
   readonly trace: EligibilityTrace
 }

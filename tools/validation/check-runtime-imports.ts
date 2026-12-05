@@ -16,6 +16,7 @@ const coreGeneratedClassificationModel = 'packages/classification-core/src/gener
 const coreGeneratedStyleModel = 'packages/classification-core/src/generated/style-model.ts'
 const coreScoringEntrypoint = 'packages/classification-core/src/scoring/score.ts'
 const coreEligibilityEvaluator = 'packages/classification-core/src/eligibility/evaluate.ts'
+const coreBatchEvaluator = 'packages/classification-core/src/evaluator/create.ts'
 const approvedStyleRuntimeSpecifiers = new Map<string, ReadonlySet<string>>([
   [coreStyleRuntimeEntrypoint, new Set(['./generated/style-model.js'])],
   [coreGeneratedStyleModel, new Set(['../contracts/deep-freeze.js'])],
@@ -29,6 +30,7 @@ const approvedStyleRuntimeTargets = new Map<string, ReadonlySet<string>>([
   [coreGeneratedClassificationModel, new Set([coreGeneratedStyleModel])],
   [coreScoringEntrypoint, new Set([coreGeneratedClassificationModel])],
   [coreEligibilityEvaluator, new Set([coreGeneratedClassificationModel])],
+  [coreBatchEvaluator, new Set([coreGeneratedClassificationModel])],
   [coreStyleRuntimeEntrypoint, new Set([coreGeneratedStyleModel])],
 ])
 const protectedStyleRuntimeTargets = new Set([

@@ -16,6 +16,13 @@ export {
 } from './persistence/index.js'
 export { scoreCompletedAnswers } from './scoring/index.js'
 export { evaluateEligibility } from './eligibility/index.js'
+export { createClassificationEvaluator } from './evaluator/index.js'
+export type {
+  ClassificationEvaluator,
+  CreateClassificationEvaluatorResult,
+  EvaluateExclusionVariantsResult,
+  ExclusionVariantsResult,
+} from './evaluator/index.js'
 export type {
   Diagnostic,
   DiagnosticReference,

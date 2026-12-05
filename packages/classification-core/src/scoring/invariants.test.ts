@@ -171,11 +171,15 @@ describe('global scoring invariants', () => {
     }
   })
 
-  test('is independent of answer key insertion and valid multi-select order', () => {
-    const expected = JSON.stringify(scoreCompletedAnswers(
-      classificationModel,
-      completedAnswers,
+  test('is independent of answer key insertion; multi-select order only orders evidence', () => {
+    const withoutEvidenceOrder = (value: unknown) => JSON.stringify(value, (key, entry) => (
+      (key === 'answerOptionIds' || key === 'matchedOptionIds') && Array.isArray(entry)
+        ? [...entry].sort()
+        : entry
     ))
+    const canonical = scoreCompletedAnswers(classificationModel, completedAnswers)
+    const expected = JSON.stringify(canonical)
+    const expectedWithoutOrder = withoutEvidenceOrder(canonical)
     const entries = Object.entries(completedAnswers)
     for (let offset = 0; offset < entries.length; offset += 1) {
       const rotated = [...entries.slice(offset), ...entries.slice(0, offset)]
@@ -185,7 +189,13 @@ describe('global scoring invariants', () => {
           key === 'source' && reverseSource ? [...value].reverse() : [...value],
         ])) as unknown as CompletedAnswers
         const before = JSON.stringify(answers)
-        expect(JSON.stringify(scoreCompletedAnswers(classificationModel, answers))).toBe(expected)
+        const result = scoreCompletedAnswers(classificationModel, answers)
+        if (reverseSource) {
+          expect(withoutEvidenceOrder(result)).toBe(expectedWithoutOrder)
+          expect(JSON.stringify(result)).not.toBe(expected)
+        } else {
+          expect(JSON.stringify(result)).toBe(expected)
+        }
         expect(JSON.stringify(answers)).toBe(before)
       }
     }

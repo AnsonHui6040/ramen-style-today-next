@@ -1,5 +1,7 @@
 import { describe, expect, test, vi } from 'vitest'
 
+import type { CompletedAnswers } from '../flow/types.js'
+
 import { scoreCompletedAnswers } from './score.js'
 import {
   classificationModel,
@@ -116,7 +118,7 @@ describe('public scoring orchestration', () => {
       signature: ['no-preference'],
       noodle: ['medium-thin-straight'],
       body: ['balanced'],
-      source: ['chicken', 'pork'],
+      source: ['pork', 'chicken'],
       tare: ['shoyu'],
       archetype: ['chintan'],
       form: ['soup'],
@@ -125,6 +127,30 @@ describe('public scoring orchestration', () => {
     expect(JSON.stringify(scoreCompletedAnswers(model, reorderedAnswers))).toBe(
       JSON.stringify(scoreCompletedAnswers(classificationModel, completedAnswers)),
     )
+  })
+
+  test('keeps legacy click order only in explanation evidence', () => {
+    const clicked = { ...completedAnswers, source: ['chicken', 'pork'] } as CompletedAnswers
+    const canonical = scoreCompletedAnswers(classificationModel, completedAnswers)
+    const reordered = scoreCompletedAnswers(classificationModel, clicked)
+    expect(canonical.ok && reordered.ok).toBe(true)
+    if (!canonical.ok || !reordered.ok) return
+    const sourceLines = (outcome: typeof canonical.outcome) => outcome.trace.styleCandidates
+      .flatMap(({ coreCandidates }) => coreCandidates)
+      .flatMap(({ questionLines }) => questionLines)
+      .filter(({ questionId }) => questionId === 'source')
+    expect(sourceLines(reordered.outcome).every(({ answerOptionIds }) => (
+      answerOptionIds.join() === 'chicken,pork'
+    ))).toBe(true)
+    expect(sourceLines(canonical.outcome).every(({ answerOptionIds }) => (
+      answerOptionIds.join() === 'pork,chicken'
+    ))).toBe(true)
+    const withoutEvidenceOrder = (value: unknown) => JSON.stringify(value, (key, entry) => (
+      (key === 'answerOptionIds' || key === 'matchedOptionIds') && Array.isArray(entry)
+        ? [...entry].sort()
+        : entry
+    ))
+    expect(withoutEvidenceOrder(reordered)).toBe(withoutEvidenceOrder(canonical))
   })
 
   test('does not depend on clock, random, locale comparison, or eligibility', () => {
