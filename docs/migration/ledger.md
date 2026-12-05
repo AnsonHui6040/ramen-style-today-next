@@ -1009,6 +1009,8 @@ Baseline: `AnsonHui6040/ramen-style-today@eebf00b7ddfbbe6f01ff598e57f1e17197068a
 - `apps/web/sites-worker.js`
 - `apps/web/src/App.test.tsx`
 - `apps/web/src/App.tsx`
+- `apps/web/src/analytics.test.ts`
+- `apps/web/src/analytics.ts`
 - `apps/web/src/catalog-adapter.test.ts`
 - `apps/web/src/catalog-adapter.ts`
 - `apps/web/src/components/AppHeader.tsx`

@@ -8,6 +8,7 @@ import {
   useState,
 } from 'react'
 
+import { createWebTracker, quizCompletedPayload } from './analytics.js'
 import { AppHeader } from './components/AppHeader.js'
 import { IntroPanel } from './components/IntroPanel.js'
 import { QuestionStep } from './components/QuestionStep.js'
@@ -124,6 +125,24 @@ export function App({ storage: providedStorage }: AppProps = {}) {
   useEffect(() => {
     setStorageAvailable(saveWebState(storage, session))
   }, [session, storage])
+
+  const tracker = useMemo(() => createWebTracker(session.locale), [session.locale])
+  const quizRunId = useRef<string | null>(null)
+  const trackedPhase = useRef(session.phase)
+
+  useEffect(() => {
+    const previous = trackedPhase.current
+    trackedPhase.current = session.phase
+    if (!tracker.enabled || previous === session.phase) return
+    if (session.phase === 'questions') {
+      quizRunId.current = null
+      void tracker.startQuizRun(previous === 'results' ? 'retake' : 'home')
+        .then((id) => { quizRunId.current = id })
+    } else if (session.phase === 'results' && quizRunId.current) {
+      const payload = quizCompletedPayload(session)
+      if (payload) void tracker.quizCompleted(quizRunId.current, payload)
+    }
+  }, [session, tracker])
 
   useEffect(() => {
     document.documentElement.lang = languageTag(session.locale)

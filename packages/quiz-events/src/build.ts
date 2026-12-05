@@ -71,6 +71,8 @@ export interface EligibilityOutcomeLike {
   readonly blockedCandidates: readonly CandidateLike[]
   readonly noPrimaryEligible: boolean
   readonly noEligibleCandidate: boolean
+  /** Post-exclusion flag, as shown to the user (matches legacy). */
+  readonly lowConfidence?: boolean
   readonly originalScoringOutcome: { readonly lowConfidence: boolean }
 }
 
@@ -97,7 +99,7 @@ export function summarizeOutcome(outcome: EligibilityOutcomeLike): QuizResultSum
       subtypeId: candidate.subtypeId,
       score: candidate.score,
     })),
-    lowConfidence: outcome.originalScoringOutcome.lowConfidence,
+    lowConfidence: outcome.lowConfidence ?? outcome.originalScoringOutcome.lowConfidence,
     blocked: {
       leadStyleId: outcome.blockedLead?.styleId ?? null,
       styleIds: unique(outcome.blockedCandidates.map(({ styleId }) => styleId)),

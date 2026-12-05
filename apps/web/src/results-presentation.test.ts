@@ -67,10 +67,10 @@ describe('confidence adapter', () => {
     (views['zh-TW'] as { blockedLead?: unknown }).blockedLead
   ))!
 
-  test('recomputes confidence over the displayed lists after exclusions', () => {
+  test('core post-exclusion confidence matches the independent web recomputation', () => {
     const { runtime } = presentLegacyAnswers(blockedCase.answers, 'zh-TW')
     const confidence = displayedConfidence(runtime.eligibility, runtime.flow.completedAnswers)
-    expect(confidence.source).toBe('web-adapter')
+    expect(confidence.source).toBe('core')
     expect(confidence.primary).toEqual(listConfidence(
       runtime.eligibility.selectedPrimaryResults,
       runtime.flow.completedAnswers,
