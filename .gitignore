@@ -8,3 +8,4 @@ output/playwright/
 .env
 .env.*
 !.env.example
+.local/
