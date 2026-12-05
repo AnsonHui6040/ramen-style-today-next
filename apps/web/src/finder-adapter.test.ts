@@ -1,61 +1,40 @@
+import { styleModel } from '@ramen-style/classification-core'
+import { describe, expect, test } from 'vitest'
+
 import {
-  classificationModel,
-  evaluateEligibility,
-  scoreCompletedAnswers,
-  type CompletedAnswers,
-} from '@ramen-style/classification-core'
-import { expect, test } from 'vitest'
+  finderCodesForStyle,
+  finderStyleOptions,
+  styleToFinderCodes,
+  validateFinderBridge,
+} from './finder-adapter.js'
 
-import { deriveFinderProjection } from './finder-adapter.js'
-
-const normalAnswers = {
-  form: ['soup'],
-  archetype: ['chintan'],
-  tare: ['shoyu'],
-  source: ['chicken'],
-  body: ['balanced'],
-  noodle: ['thin-straight'],
-  signature: ['yuzu-citrus'],
-  exclusions: ['none'],
-} as const satisfies CompletedAnswers
-
-const blockedAnswers = {
-  form: ['soup'],
-  archetype: ['chintan'],
-  tare: ['shoyu'],
-  source: ['pork'],
-  body: ['light'],
-  noodle: ['thin-straight'],
-  signature: ['nori-spinach'],
-  exclusions: ['pork'],
-} as const satisfies CompletedAnswers
-
-function eligibility(answers: typeof normalAnswers | typeof blockedAnswers) {
-  const scored = scoreCompletedAnswers(classificationModel, answers)
-  if (!scored.ok) throw new Error('Scoring fixture failed')
-  const result = evaluateEligibility(classificationModel, answers, scored.outcome)
-  if (!result.ok) throw new Error('Eligibility fixture failed')
-  return result.outcome
-}
-
-test('derives the initial filter only from the eligible selected lead', () => {
-  const selected = eligibility(normalAnswers).selectedPrimary
-  expect(deriveFinderProjection(selected)).toEqual({
-    availability: 'available',
-    styleId: selected?.styleId,
-    initialFilterId: `style:${selected?.styleId}`,
+describe('Finder style bridge', () => {
+  test('maps every classification style to known Finder profiles', () => {
+    expect(validateFinderBridge()).toEqual([])
+    expect(Object.keys(styleToFinderCodes).sort())
+      .toEqual(styleModel.styles.map(({ id }) => id).sort())
   })
-})
 
-test('does not promote a blocked lead or invent a fallback', () => {
-  const outcome = eligibility(blockedAnswers)
-  expect(outcome.blockedLead?.decision).toBe('blocked')
-  expect(deriveFinderProjection(outcome.blockedLead)).toEqual({
-    availability: 'unavailable',
-    reason: 'no-eligible-lead',
+  test('reports unknown styles, codes and empty mappings', () => {
+    const codes = validateFinderBridge({ iekei: ['XXXX'], unknown: [] }, ['RWHT'])
+      .map(({ code }) => code)
+    expect(codes).toContain('FINDER_BRIDGE_STYLE_MISSING')
+    expect(codes).toContain('FINDER_BRIDGE_STYLE_UNKNOWN')
+    expect(codes).toContain('FINDER_BRIDGE_CODE_UNKNOWN')
+    expect(codes).toContain('FINDER_BRIDGE_CODES_EMPTY')
   })
-  expect(deriveFinderProjection(null)).toEqual({
-    availability: 'unavailable',
-    reason: 'no-eligible-lead',
+
+  test('keeps the legacy mapping and style select order', () => {
+    expect(finderCodesForStyle('iekei')).toEqual(['RWLT', 'RWHF', 'RWHT'])
+    expect(finderCodesForStyle('chicken-paitan'))
+      .toEqual(['CWLF', 'CWLT', 'CWHF', 'CWHT', 'RWLF', 'RWLT'])
+    expect(finderCodesForStyle('')).toEqual([])
+    expect(finderCodesForStyle('toString')).toEqual([])
+    expect(finderStyleOptions.map(({ styleId }) => styleId)).toEqual([
+      'shoyu-chintan', 'shio-chintan', 'miso', 'tonkotsu', 'chicken-chintan',
+      'chicken-paitan', 'duck-chintan', 'duck-paitan', 'gyokai', 'shellfish-dashi',
+      'iekei', 'jiro', 'hakata', 'sapporo', 'konbusui-tsukemen', 'gyokai-tsukemen',
+      'aburasoba', 'taiwan-mazesoba',
+    ])
   })
 })

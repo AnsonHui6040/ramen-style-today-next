@@ -241,12 +241,16 @@ function batch2BEntry(
 
 function writeRegisteredConsumers(repoRoot: string) {
   for (const [file, importedPackage] of [
-    ['apps/web/src/App.tsx', '@ramen-style/classification-core'],
     ['apps/web/src/catalog-adapter.ts', '@ramen-style/classification-core'],
+    ['apps/web/src/confidence-adapter.ts', '@ramen-style/classification-core'],
     ['apps/web/src/finder-adapter.ts', '@ramen-style/classification-core'],
     ['apps/web/src/questionnaire.ts', '@ramen-style/classification-core'],
+    ['apps/web/src/quiz-session.ts', '@ramen-style/classification-core'],
+    ['apps/web/src/results-presentation.ts', '@ramen-style/classification-core'],
     ['apps/web/src/runtime.ts', '@ramen-style/classification-core'],
     ['apps/web/src/web-persistence.ts', '@ramen-style/classification-core'],
+    ['packages/quiz-events/scripts/generate-catalog.ts', '@ramen-style/classification-core'],
+    ['packages/quiz-events/src/testing/synthetic.ts', '@ramen-style/classification-core'],
     ['tools/parity/eligibility/parity.ts', '@ramen-style/classification-core'],
     ['tools/parity/exhaustive/evaluate-chunk.ts', '@ramen-style/classification-core'],
     ['tools/parity/exhaustive/projection.ts', '@ramen-style/classification-core'],
@@ -779,6 +783,9 @@ test('pre-wires style artifact and parity gates without removing existing verify
     'npm run parity:scoring',
     'npm run parity:eligibility',
     'npm run parity:exhaustive:sample',
+    'npm run shops:check',
+    'npm run shops:parity',
+    'npm run quiz-events:catalog:check',
     'npm run classification:index:check',
     'npm run migration:ledger:check',
   ].join(' && '))

@@ -1,494 +1,251 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react'
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 
+import { AppHeader } from './components/AppHeader.js'
+import { IntroPanel } from './components/IntroPanel.js'
+import { QuestionStep } from './components/QuestionStep.js'
+import { ResultsPanel } from './components/ResultsPanel.js'
+import { StatePanel } from './components/StatePanel.js'
+import { languageTag, type Locale } from './i18n/locales.js'
+import { createTranslator, type Translator } from './i18n/messages.js'
+import { answeredQuestionCount, type OptionId } from './questionnaire.js'
 import {
-  applyAnswer,
-  evaluateFlow,
-  getFirstActionableQuestion,
-  getNextInteractiveQuestion,
-  getPreviousInteractiveQuestion,
-  questionModel,
-  type AnswerDraft,
-  type FlowState,
-  type OptionId,
-  type QuestionId,
-} from '@ramen-style/classification-core'
-
-import {
-  adaptCandidateForPresentation,
-  adaptEligibilityResults,
-  type PresentationCandidate,
-} from './catalog-adapter.js'
-import { deriveFinderProjection } from './finder-adapter.js'
-import {
-  exclusionLabel,
-  optionLabel,
-  questionCopy,
-} from './presentation-copy.js'
-import { pendingQuestionState, togglePendingOption } from './questionnaire.js'
+  adjustAnswers,
+  continueSession,
+  goBack,
+  restart,
+  selectOption,
+  setLocale,
+  showIntro,
+  showResults,
+  startQuestions,
+  type Phase,
+  type QuizSession,
+} from './quiz-session.js'
+import { presentResults, styleLabel, type ResultsView } from './results-presentation.js'
+import { pageFromPath, pathFor, type NavigablePage, type Page } from './routes.js'
 import { composeRuntimeResult } from './runtime.js'
 import {
-  clearWebState,
+  browserStorage,
   restoreWebState,
   saveWebState,
+  type StorageLike,
 } from './web-persistence.js'
 
-type Page = 'home' | 'quiz' | 'results' | 'finder' | 'not-found'
-type NavigablePage = Exclude<Page, 'not-found'>
+const FinderMap = lazy(() => import('./finder/FinderMap.js'))
 
-const deploymentBasePath = import.meta.env.BASE_URL
+type View = 'phase' | 'finder' | 'not-found'
 
-function normalizedBasePath(basePath: string) {
-  const normalized = `/${basePath.replace(/^\/+|\/+$/g, '')}`
-  return normalized === '/' ? '/' : `${normalized}/`
+const phasePages: Readonly<Record<Phase, NavigablePage>> = {
+  intro: 'home',
+  questions: 'quiz',
+  results: 'results',
 }
 
-export function pageFromPath(path: string, basePath = deploymentBasePath): Page {
-  const base = normalizedBasePath(basePath)
-  const baseWithoutTrailingSlash = base === '/' ? '/' : base.slice(0, -1)
-  const relativePath = base === '/'
-    ? path
-    : path === baseWithoutTrailingSlash || path === base
-      ? '/'
-      : path.startsWith(base)
-        ? `/${path.slice(base.length)}`
-        : undefined
-  if (relativePath === undefined) return 'not-found'
-  const normalized = relativePath.replace(/\/+$/, '') || '/'
-  if (normalized === '/') return 'home'
-  if (normalized === '/questionnaire') return 'quiz'
-  if (normalized === '/results') return 'results'
-  if (normalized === '/finder') return 'finder'
-  return 'not-found'
+interface RouteState {
+  readonly session: QuizSession
+  readonly view: View
+  readonly replacePath: string | null
 }
 
-export function pathFor(page: NavigablePage, basePath = deploymentBasePath) {
-  const base = normalizedBasePath(basePath)
-  const route = ({ home: '', quiz: 'questionnaire', results: 'results', finder: 'finder' })[page]
-  if (!route) return base
-  return base === '/' ? `/${route}` : `${base}${route}/`
+// Maps a visited page onto the restored session. The root URL reopens the stored phase like
+// the single-page legacy app; deep links open their page when the session allows it.
+export function routeSession(session: QuizSession, page: Page): RouteState {
+  switch (page) {
+    case 'home':
+      return {
+        session,
+        view: 'phase',
+        replacePath: session.phase === 'intro' ? null : pathFor(phasePages[session.phase]),
+      }
+    case 'quiz':
+      return { session: startQuestions(session), view: 'phase', replacePath: null }
+    case 'results': {
+      const next = showResults(session)
+      return next.phase === 'results'
+        ? { session: next, view: 'phase', replacePath: null }
+        : { session: showIntro(session), view: 'phase', replacePath: pathFor('home') }
+    }
+    case 'finder':
+      return { session, view: 'finder', replacePath: null }
+    case 'not-found':
+      return { session, view: 'not-found', replacePath: null }
+  }
 }
 
-function usePage() {
-  const [page, setPageState] = useState<Page>(() => pageFromPath(window.location.pathname))
+function resultsView(session: QuizSession, t: Translator): ResultsView | null {
+  if (session.phase !== 'results') return null
+  const runtime = composeRuntimeResult(session.draft)
+  if (!runtime.ok) return { kind: 'no-results', alternatives: [] }
+  return presentResults(
+    runtime.eligibility,
+    runtime.flow.completedAnswers,
+    session.answerOrder,
+    t,
+  )
+}
+
+function finderLead(session: QuizSession) {
+  const runtime = composeRuntimeResult(session.draft)
+  return runtime.ok ? runtime.eligibility.selectedPrimaryResults[0]?.styleId ?? '' : ''
+}
+
+export interface AppProps {
+  readonly storage?: StorageLike | null
+}
+
+export function App({ storage: providedStorage }: AppProps = {}) {
+  const storage = useMemo(
+    () => (providedStorage === undefined ? browserStorage() : providedStorage),
+    [providedStorage],
+  )
+  const [initial] = useState(() => routeSession(
+    restoreWebState(storage).session,
+    pageFromPath(window.location.pathname),
+  ))
+  const [session, setSession] = useState(initial.session)
+  const [view, setView] = useState<View>(initial.view)
+  const [storageAvailable, setStorageAvailable] = useState(true)
+  const headingRef = useRef<HTMLHeadingElement | null>(null)
+  const moveFocus = useRef(false)
+  const t = useMemo(() => createTranslator(session.locale), [session.locale])
+
   useEffect(() => {
-    const onPopState = () => setPageState(pageFromPath(window.location.pathname))
+    if (initial.replacePath) window.history.replaceState({}, '', initial.replacePath)
+  }, [initial.replacePath])
+
+  useEffect(() => {
+    setStorageAvailable(saveWebState(storage, session))
+  }, [session, storage])
+
+  useEffect(() => {
+    document.documentElement.lang = languageTag(session.locale)
+    document.title = t('app-document-title', { params: { headline: t('app-headline') } })
+  }, [session.locale, t])
+
+  useEffect(() => {
+    if (!moveFocus.current) return
+    moveFocus.current = false
+    headingRef.current?.focus()
+  }, [session.phase, session.questionId, view])
+
+  useEffect(() => {
+    const onPopState = () => {
+      const routed = routeSession(session, pageFromPath(window.location.pathname))
+      if (routed.replacePath) window.history.replaceState({}, '', routed.replacePath)
+      moveFocus.current = true
+      setSession(routed.session)
+      setView(routed.view)
+    }
     window.addEventListener('popstate', onPopState)
     return () => window.removeEventListener('popstate', onPopState)
+  }, [session])
+
+  const transition = (update: (current: QuizSession) => QuizSession) => {
+    const next = update(session)
+    const path = pathFor(phasePages[next.phase])
+    if (window.location.pathname !== path) window.history.pushState({}, '', path)
+    moveFocus.current = true
+    setSession(next)
+    setView('phase')
+  }
+
+  const select = useCallback((optionId: OptionId) => {
+    setSession((current) => selectOption(current, optionId))
   }, [])
-  const navigate = (next: NavigablePage, replace = false) => {
-    window.history[replace ? 'replaceState' : 'pushState']({}, '', pathFor(next))
-    setPageState(next)
-  }
-  return { page, navigate }
-}
+  const changeLocale = useCallback((locale: Locale) => {
+    setSession((current) => setLocale(current, locale))
+  }, [])
 
-function Brand({ compact = false }: { compact?: boolean }) {
-  const homePath = pathFor('home')
-  return (
-    <a className={`rl-brand${compact ? ' rl-brand--compact' : ''}`} href={homePath} onClick={(event) => {
-      event.preventDefault()
-      window.history.pushState({}, '', homePath)
-      window.dispatchEvent(new PopStateEvent('popstate'))
-    }}>
-      <span className="rl-brand__stamp" aria-hidden="true">麵</span>
-      <span><strong>今天，吃哪一碗？</strong><small>RAMEN STYLE FINDER</small></span>
-    </a>
-  )
-}
+  const results = useMemo(() => resultsView(session, t), [session, t])
+  const answeredCount = answeredQuestionCount(session.flow)
 
-function HomePage({
-  hasProgress,
-  completed,
-  onStart,
-  onContinue,
-  onReset,
-}: {
-  hasProgress: boolean
-  completed: boolean
-  onStart(): void
-  onContinue(): void
-  onReset(): void
-}) {
-  return (
-    <main className="rl-home-shell">
-      <section className="rl-noren" aria-labelledby="home-title">
-        <div className="rl-noren__mark">今日<br />一碗</div>
-        <div className="rl-noren__copy">
-          <p className="rl-eyebrow">8 QUESTIONS · REAL CLASSIFICATION</p>
-          <h1 id="home-title">從口味出發，<br />找到今天的拉麵風格。</h1>
-          <p>不是人氣排行。回答八個關於湯、麵與偏好的問題，由真實分類模型計算主要及替代結果。</p>
-        </div>
-      </section>
-      <section className="rl-home-action" aria-label="開始問卷">
-        <Brand />
-        <div className="rl-bowl-orbit" aria-hidden="true"><span>湯</span></div>
-        <div className="rl-home-action__copy">
-          <p>大約 2 分鐘</p>
-          <h2>{completed ? '上次的結果還在。' : hasProgress ? '接著上次的位置繼續。' : '準備好選今天這一碗？'}</h2>
-        </div>
-        {hasProgress ? (
-          <button className="rl-button rl-button--primary" type="button" onClick={onContinue}>
-            {completed ? '查看上次結果' : '繼續問卷'}
-          </button>
-        ) : (
-          <button className="rl-button rl-button--primary" type="button" onClick={onStart}>開始尋找拉麵風格</button>
-        )}
-        {hasProgress && (
-          <button className="rl-button rl-button--text" type="button" onClick={onReset}>重新開始</button>
-        )}
-        <p className="rl-home-note">結果提供風格參考；排除條件不構成食物安全或醫療保證。</p>
-      </section>
-    </main>
-  )
-}
-
-function QuestionnairePage({
-  draft,
-  flow,
-  currentQuestionId,
-  onSubmit,
-  onBack,
-}: {
-  draft: AnswerDraft
-  flow: FlowState
-  currentQuestionId: QuestionId
-  onSubmit(questionId: QuestionId, optionIds: readonly OptionId[]): void
-  onBack(questionId: QuestionId): void
-}) {
-  const question = questionModel.questions.find(({ id }) => id === currentQuestionId)
-  if (!question) return <ErrorPanel message="找不到目前題目。" />
-  const pendingState = pendingQuestionState(currentQuestionId, flow)
-  const [pending, setPending] = useState<readonly OptionId[]>(() => (
-    draft[currentQuestionId] ?? pendingState.initialUiOptionIds
-  ))
-  const [message, setMessage] = useState('')
-
-  useEffect(() => {
-    setPending(draft[currentQuestionId] ?? pendingState.initialUiOptionIds)
-    setMessage('')
-  }, [currentQuestionId])
-
-  const interactiveIds = flow.interactiveQuestionIds
-  const index = question.order
-  const progress = Math.round(((index + 1) / questionModel.questions.length) * 100)
-  const allowed = new Set(pendingState.allowedOptionIds)
-  const select = (optionId: OptionId) => {
-    const next = togglePendingOption(pendingState, pending, optionId)
-    setPending(next.optionIds as readonly OptionId[])
-    setMessage(next.diagnostics[0]?.message ?? '')
-  }
-  const next = () => {
-    if (pending.length < pendingState.minSelections || pending.length > pendingState.maxSelections) {
-      setMessage(`請選擇 ${pendingState.minSelections === pendingState.maxSelections
-        ? pendingState.minSelections
-        : `${pendingState.minSelections}–${pendingState.maxSelections}`} 個選項。`)
-      return
-    }
-    onSubmit(currentQuestionId, pending)
-  }
-  const canProceed = pending.length >= pendingState.minSelections
-    && pending.length <= pendingState.maxSelections
-  const hasExclusiveOption = pendingState.exclusiveOptionIds.length > 0
-  const selectionHint = question.selection.type === 'multiple'
-    ? `請選 ${pendingState.minSelections}–${pendingState.maxSelections} 個選項${hasExclusiveOption ? '；「沒有」或「不確定」會取代其他選項。' : '。'}`
-    : '請選擇一個選項後繼續。'
-
-  return (
-    <main className="rl-quiz-shell">
-      <header className="rl-topbar"><Brand compact /><span className="rl-step-label">第 {index + 1}／{questionModel.questions.length} 題</span></header>
-      <div className="rl-progress-track" aria-label={`問卷進度 ${progress}%`}><span style={{ width: `${progress}%` }} /></div>
-      <section className="rl-question-card" aria-labelledby="question-title">
-        <div className="rl-question-heading">
-          <span className="rl-question-number">{String(index + 1).padStart(2, '0')}</span>
-          <div>
-            <p className="rl-eyebrow">YOUR BOWL · {question.selection.type === 'multiple' ? `最多選 ${pendingState.maxSelections} 個` : '選擇 1 個'}</p>
-            <h1 id="question-title">{questionCopy[currentQuestionId].title}</h1>
-            <p>{questionCopy[currentQuestionId].description}</p>
-          </div>
-        </div>
-        <p className="rl-selection-hint" id="selection-hint">{selectionHint}</p>
-        <div className="rl-option-grid" role="group" aria-labelledby="question-title" aria-describedby="selection-hint question-validation">
-          {question.options.filter(({ id }) => allowed.has(id)).map((option) => {
-            const selected = pending.includes(option.id)
-            return (
-              <button
-                className={`rl-option${selected ? ' rl-option--selected' : ''}`}
-                key={option.id}
-                aria-pressed={selected}
-                type="button"
-                onClick={() => select(option.id)}
-              >
-                <span className="rl-option__indicator" aria-hidden="true">{selected ? '✓' : ''}</span>
-                <strong>{optionLabel(currentQuestionId, option.id)}</strong>
-              </button>
-            )
-          })}
-        </div>
-        <p className="rl-validation" id="question-validation" role="alert" aria-live="polite">{message || (!canProceed ? '選擇符合題目要求後，即可繼續。' : '')}</p>
-        <footer className="rl-question-actions">
-          <button className="rl-button rl-button--secondary" type="button" onClick={() => onBack(currentQuestionId)}>上一步</button>
-          <button className="rl-button rl-button--primary" type="button" disabled={!canProceed} aria-describedby="question-validation" onClick={next}>
-            {index === interactiveIds.length - 1 ? '完成並看結果' : '下一步'}
-          </button>
-        </footer>
-      </section>
-    </main>
-  )
-}
-
-function CandidateCard({
-  candidate,
-  label,
-}: {
-  candidate: PresentationCandidate
-  label: string
-}) {
-  if (candidate.availability === 'unavailable') {
-    return (
-      <article className="rl-result-card rl-result-card--unavailable">
-        <p className="rl-eyebrow">{label}</p>
-        <h3>顯示資料尚未提供</h3>
-        <p>分類結果已保留，但這個風格目前沒有對應的展示資料。</p>
-      </article>
+  let content
+  if (view === 'not-found') {
+    content = (
+      <StatePanel
+        title={t('app-not-found-title')}
+        message={t('app-not-found-body')}
+        actionLabel={t('app-not-found-action')}
+        headingRef={headingRef}
+        onAction={() => transition(showIntro)}
+      />
+    )
+  } else if (view === 'finder') {
+    const leadStyleId = finderLead(session)
+    content = (
+      <div className="rl-finder-shell">
+        <Suspense fallback={<p>{t('map-loading')}</p>}>
+          <FinderMap
+            key={leadStyleId}
+            leadStyleId={leadStyleId}
+            heading={t('map-title')}
+            body={leadStyleId
+              ? t('map-body', { params: { style: styleLabel(leadStyleId, t) } })
+              : t('map-body-all-styles')}
+            locale={session.locale}
+            t={t}
+          />
+        </Suspense>
+      </div>
+    )
+  } else if (session.phase === 'questions') {
+    content = (
+      <QuestionStep
+        session={session}
+        t={t}
+        headingRef={headingRef}
+        onSelect={select}
+        onBack={() => transition(goBack)}
+        onContinue={() => transition(continueSession)}
+      />
+    )
+  } else if (session.phase === 'results' && results) {
+    content = (
+      <ResultsPanel
+        view={results}
+        locale={session.locale}
+        t={t}
+        headingRef={headingRef}
+        onAdjust={() => transition(adjustAnswers)}
+        onRestart={() => transition(restart)}
+      />
+    )
+  } else {
+    content = (
+      <IntroPanel
+        t={t}
+        answeredCount={answeredCount}
+        headingRef={headingRef}
+        onStart={() => transition(startQuestions)}
+        onClear={() => transition(restart)}
+      />
     )
   }
-  return (
-    <article className="rl-result-card" style={{ '--rl-result-accent': candidate.accent } as CSSProperties}>
-      <div className="rl-result-card__top"><p className="rl-eyebrow">{label}</p><span>{candidate.decision === 'eligible' ? '可推薦' : '已阻擋'}</span></div>
-      <h3>{candidate.styleDisplayName}</h3>
-      <p>{candidate.shortDescription}</p>
-      <dl className="rl-result-facts">
-        <div><dt>輪廓</dt><dd>{candidate.coreDisplayName}</dd></div>
-        <div><dt>麵型</dt><dd>{candidate.subtypeDisplayName}</dd></div>
-        <div><dt>分數</dt><dd>{candidate.score}</dd></div>
-        <div><dt>信心</dt><dd>{candidate.confidence === null ? '—' : `${candidate.confidence}%`}</dd></div>
-      </dl>
-    </article>
-  )
-}
 
-function ResultsPage({
-  draft,
-  onRestart,
-  onFinder,
-}: {
-  draft: AnswerDraft
-  onRestart(): void
-  onFinder(): void
-}) {
-  const result = composeRuntimeResult(draft)
-  if (!result.ok) return (
-    <StatePanel
-      title="還沒有可顯示的結果"
-      message="完成問卷後，主要推薦、替代選擇與排除條件檢查會顯示在這裡。"
-      actionLabel="開始問卷"
-      onAction={onRestart}
-    />
-  )
-  const presentation = adaptEligibilityResults(result.eligibility)
-  const blocked = result.eligibility.blockedCandidates
   return (
-    <main className="rl-results-shell">
-      <header className="rl-results-hero">
-        <Brand compact />
-        <div><p className="rl-eyebrow">YOUR RAMEN PROFILE</p><h1>今天，從這一碗開始。</h1><p>以下結果由完整問卷、評分與排除條件檢查產生。</p></div>
-      </header>
-      {blocked.length > 0 && (
-        <section className="rl-warning" data-testid="eligibility-warning">
-          <strong>已套用排除條件</strong>
-          <p>所選排除條件與部分候選風格標籤衝突，因此這些候選不會作為正常推薦。</p>
-          <p>觸發項目：{[...new Set(blocked.flatMap(({ reasons }) => reasons.map(({ exclusionOptionId }) => exclusionLabel(exclusionOptionId))))].join('、')}</p>
-        </section>
-      )}
-      <section className="rl-result-section">
-        <div className="rl-section-heading"><p className="rl-eyebrow">PRIMARY</p><h2>主要推薦</h2></div>
-        {presentation.primary.length ? (
-          <div className="rl-primary-grid">
-            {presentation.primary.map((candidate, index) => (
-              <CandidateCard candidate={candidate} label={`推薦 ${index + 1}`} key={candidate.styleId} />
-            ))}
-          </div>
-        ) : (
-          <div className="rl-empty-result"><h3>沒有符合條件的主要推薦</h3><p>替代推薦如有可用，仍會在下方顯示；系統不會自行改選被阻擋的首選。</p></div>
+    <div className="rl-shell">
+      <a className="rl-skip-link" href="#main-content">{t('app-skip-to-content')}</a>
+      <AppHeader
+        locale={session.locale}
+        t={t}
+        homePath={pathFor('home')}
+        onHome={() => transition(showIntro)}
+        onLocaleChange={changeLocale}
+      />
+      <main id="main-content" className="rl-main" tabIndex={-1}>
+        {storageAvailable ? null : (
+          <p className="rl-storage-notice" role="status">{t('app-storage-unavailable')}</p>
         )}
-      </section>
-      <section className="rl-result-section">
-        <div className="rl-section-heading"><p className="rl-eyebrow">ALTERNATIVES</p><h2>也可以試試</h2></div>
-        <div className="rl-alternative-grid">
-          {presentation.alternatives.map((candidate, index) => (
-            <CandidateCard candidate={candidate} label={`替代 ${index + 1}`} key={candidate.styleId} />
-          ))}
-        </div>
-      </section>
-      {result.eligibility.blockedLead && (
-        <section className="rl-blocked-lead">
-          <p className="rl-eyebrow">BLOCKED LEAD</p>
-          <h2>原本的高分候選已被排除</h2>
-          <p>{adaptCandidateForPresentation(result.eligibility.blockedLead).availability === 'available'
-            ? (adaptCandidateForPresentation(result.eligibility.blockedLead) as Extract<PresentationCandidate, { availability: 'available' }>).styleDisplayName
-            : result.eligibility.blockedLead.styleId} 僅作為衝突提示，不列入正常推薦。</p>
-        </section>
-      )}
-      <footer className="rl-results-actions">
-        {result.eligibility.selectedPrimary && <button className="rl-button rl-button--primary" type="button" onClick={onFinder}>以這個風格尋找拉麵</button>}
-        <button className="rl-button rl-button--secondary" type="button" onClick={onRestart}>重新作答</button>
-      </footer>
-    </main>
+        {content}
+      </main>
+    </div>
   )
-}
-
-function FinderPage({
-  draft,
-  onBack,
-  onRestart,
-}: {
-  draft: AnswerDraft
-  onBack(): void
-  onRestart(): void
-}) {
-  const result = composeRuntimeResult(draft)
-  if (!result.ok) return (
-    <StatePanel
-      title="還沒有可用的Finder風格"
-      message="先完成問卷，Finder才會從可推薦的主要結果建立初始風格。"
-      actionLabel="開始問卷"
-      onAction={onRestart}
-    />
-  )
-  const projection = deriveFinderProjection(result.eligibility.selectedPrimary)
-  const candidate = result.eligibility.selectedPrimary
-  const presentation = candidate ? adaptCandidateForPresentation(candidate) : null
-  return (
-    <main className="rl-finder-shell">
-      <Brand compact />
-      <section className="rl-finder-panel">
-        <p className="rl-eyebrow">FINDER PREVIEW</p>
-        <h1>用這個風格繼續找</h1>
-        {projection.availability === 'available' && presentation?.availability === 'available' ? (
-          <>
-            <div className="rl-finder-token"><span>初始風格</span><strong>{presentation.styleDisplayName}</strong><code>{projection.initialFilterId}</code></div>
-            <p>這個篩選身份已由可推薦的主要結果建立。地圖、定位與店舖搜尋將在下一階段接上。</p>
-          </>
-        ) : <p>目前沒有可用的主要推薦，因此不建立Finder篩選。</p>}
-        <button className="rl-button rl-button--secondary" type="button" onClick={onBack}>回到結果</button>
-      </section>
-    </main>
-  )
-}
-
-function ErrorPanel({ message }: { message: string }) {
-  return <main className="rl-error-shell"><Brand compact /><section><h1>目前無法顯示</h1><p>{message}</p><a className="rl-button rl-button--primary" href={pathFor('home')}>回到首頁</a></section></main>
-}
-
-function StatePanel({
-  title,
-  message,
-  actionLabel,
-  onAction,
-}: {
-  title: string
-  message: string
-  actionLabel: string
-  onAction(): void
-}) {
-  return (
-    <main className="rl-error-shell">
-      <Brand compact />
-      <section>
-        <p className="rl-eyebrow">RAMEN STYLE FINDER</p>
-        <h1>{title}</h1>
-        <p>{message}</p>
-        <button className="rl-button rl-button--primary" type="button" onClick={onAction}>{actionLabel}</button>
-      </section>
-    </main>
-  )
-}
-
-export function App() {
-  const restored = useMemo(() => restoreWebState(window.localStorage), [])
-  const [draft, setDraft] = useState<AnswerDraft>(() => restored.ok ? restored.state.draft : {})
-  const initialFlow = useMemo(() => evaluateFlow(questionModel, draft), [])
-  const [flow, setFlow] = useState<FlowState>(initialFlow)
-  const [currentQuestionId, setCurrentQuestionId] = useState<QuestionId | undefined>(() => (
-    restored.ok ? restored.state.currentQuestionId : undefined
-  ))
-  const { page, navigate } = usePage()
-
-  useEffect(() => {
-    if (!restored.ok && restored.code === 'WEB_STATE_INVALID') clearWebState(window.localStorage)
-  }, [])
-
-  useEffect(() => {
-    if (Object.keys(draft).length === 0) return
-    saveWebState(window.localStorage, {
-      draft,
-      ...(currentQuestionId ? { currentQuestionId } : {}),
-      completed: flow.status === 'complete',
-    })
-  }, [draft, flow.status, currentQuestionId])
-
-  const begin = () => {
-    clearWebState(window.localStorage)
-    const nextFlow = evaluateFlow(questionModel, {})
-    setDraft({})
-    setFlow(nextFlow)
-    setCurrentQuestionId(getFirstActionableQuestion(nextFlow))
-    navigate('quiz')
-  }
-  const resume = () => {
-    if (flow.status === 'complete') {
-      navigate('results')
-      return
-    }
-    const preferred = currentQuestionId && flow.interactiveQuestionIds.includes(currentQuestionId)
-      ? currentQuestionId
-      : getFirstActionableQuestion(flow)
-    setCurrentQuestionId(preferred)
-    navigate('quiz')
-  }
-  const submit = (questionId: QuestionId, optionIds: readonly OptionId[]) => {
-    const result = applyAnswer(questionModel, draft, { questionId, optionIds })
-    if (!result.accepted) return
-    setDraft(result.draft)
-    setFlow(result.state)
-    if (result.state.status === 'complete') {
-      setCurrentQuestionId(questionId)
-      saveWebState(window.localStorage, {
-        draft: result.draft,
-        currentQuestionId: questionId,
-        completed: true,
-      })
-      navigate('results')
-      return
-    }
-    const next = getNextInteractiveQuestion(result.state, questionId)
-      ?? getFirstActionableQuestion(result.state)
-    setCurrentQuestionId(next)
-  }
-  const back = (questionId: QuestionId) => {
-    const previous = getPreviousInteractiveQuestion(flow, questionId)
-    if (previous) setCurrentQuestionId(previous)
-    else navigate('home')
-  }
-  const reset = () => begin()
-
-  const hasProgress = Object.keys(draft).length > 0
-  if (page === 'not-found') return (
-    <StatePanel
-      title="找不到這個頁面"
-      message="網址可能已變更；回到首頁即可重新開始或繼續已保存的問卷。"
-      actionLabel="回到首頁"
-      onAction={() => navigate('home', true)}
-    />
-  )
-  if (page === 'home') return <HomePage hasProgress={hasProgress} completed={flow.status === 'complete'} onStart={begin} onContinue={resume} onReset={reset} />
-  if (page === 'results') return <ResultsPage draft={draft} onRestart={reset} onFinder={() => navigate('finder')} />
-  if (page === 'finder') return <FinderPage draft={draft} onBack={() => navigate('results')} onRestart={reset} />
-  const questionId = currentQuestionId ?? getFirstActionableQuestion(flow)
-  if (!questionId || flow.status !== 'incomplete') {
-    return flow.status === 'complete'
-      ? <ResultsPage draft={draft} onRestart={reset} onFinder={() => navigate('finder')} />
-      : <ErrorPanel message="問卷狀態無法恢復，請回到首頁重新開始。" />
-  }
-  return <QuestionnairePage draft={draft} flow={flow} currentQuestionId={questionId} onSubmit={submit} onBack={back} />
 }

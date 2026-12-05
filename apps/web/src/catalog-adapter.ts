@@ -1,126 +1,348 @@
-import type {
-  EligibilityCandidate,
-  EligibilityOutcome,
-} from '@ramen-style/classification-core'
+import { styleModel } from '@ramen-style/classification-core'
 
-import { coreLabel, subtypeLabel } from './presentation-copy.js'
+// Migrated from ramen-style-today@eebf00b src/data/catalog.json and
+// src/lib/catalog/enricher.ts. Visible names and summaries are message IDs
+// (store-<id>-name, item-<id>-name, ...); `priority` encodes the legacy file order, which
+// the legacy stable sort used to break equal match weights.
 
-export interface PresentationCatalogRecord {
+export type CatalogCurrency = 'JPY' | 'TWD'
+
+export interface CatalogStore {
+  readonly id: string
+  readonly priority: number
+  readonly styleIds: readonly string[]
+  readonly sourceUrl?: string
+}
+
+export interface CatalogItem {
+  readonly id: string
+  readonly priority: number
+  readonly storeId: string
   readonly styleId: string
-  readonly styleDisplayName: string
-  readonly shortDescription: string
-  readonly accent: string
+  readonly coreIds: readonly string[]
+  readonly subtypeIds: readonly string[]
+  readonly price?: number
+  readonly currency?: CatalogCurrency
 }
 
-export type PresentationCandidate =
-  | {
-      readonly availability: 'available'
-      readonly styleId: string
-      readonly styleDisplayName: string
-      readonly coreId: string
-      readonly coreDisplayName: string
-      readonly subtypeId: string
-      readonly subtypeDisplayName: string
-      readonly shortDescription: string
-      readonly accent: string
-      readonly score: number
-      readonly confidence: number | null
-      readonly decision: 'eligible' | 'blocked'
-      readonly eligibilityFacts: readonly string[]
-      readonly originalRank: number
-    }
-  | {
-      readonly availability: 'unavailable'
-      readonly styleId: string
-      readonly coreId: string
-      readonly subtypeId: string
-      readonly score: number
-      readonly confidence: number | null
-      readonly decision: 'eligible' | 'blocked'
-      readonly originalRank: number
-    }
+export interface CatalogDataset {
+  readonly stores: readonly CatalogStore[]
+  readonly items: readonly CatalogItem[]
+}
 
-export type PresentationCatalog = ReadonlyMap<string, PresentationCatalogRecord>
+export const catalogMatchReasonMessageIds = {
+  subtype: 'catalog-match-subtype',
+  core: 'catalog-match-core',
+  style: 'catalog-match-style',
+} as const
 
-export function createPresentationCatalog(records: readonly PresentationCatalogRecord[]):
-  | { readonly ok: true; readonly catalog: PresentationCatalog }
-  | { readonly ok: false; readonly code: 'PRESENTATION_CATALOG_INVALID' } {
-  const catalog = new Map<string, PresentationCatalogRecord>()
-  for (const record of records) {
-    if (!record.styleId || !record.styleDisplayName || !record.shortDescription
-      || catalog.has(record.styleId)) {
-      return { ok: false, code: 'PRESENTATION_CATALOG_INVALID' }
-    }
-    catalog.set(record.styleId, Object.freeze({ ...record }))
+export type CatalogMatchReason = keyof typeof catalogMatchReasonMessageIds
+
+export interface CatalogRecommendation {
+  readonly store: CatalogStore
+  readonly items: readonly CatalogItem[]
+  readonly matchReason: CatalogMatchReason
+}
+
+export interface CatalogTarget {
+  readonly styleId: string
+  readonly coreId: string
+  readonly subtypeId: string
+}
+
+export const catalogPolicy = {
+  weights: { style: 1, core: 2, subtype: 3 },
+  matchReasonThresholds: { subtype: 6, core: 3 },
+  itemsPerStore: 2,
+  storesPerResult: 2,
+} as const
+
+export const catalogDataset: CatalogDataset = {
+  stores: [
+    {
+      id: 'ippudo-japan',
+      priority: 0,
+      styleIds: ['hakata', 'tonkotsu'],
+      sourceUrl: 'https://www.ippudo.com/menu/',
+    },
+    {
+      id: 'yamatoya-japan',
+      priority: 1,
+      styleIds: ['iekei', 'gyokai-tsukemen'],
+      sourceUrl: 'https://iekei-yamatoya.com/menu',
+    },
+    {
+      id: 'tokyo-aburagumi',
+      priority: 2,
+      styleIds: ['aburasoba'],
+      sourceUrl: 'https://www.tokyo-aburasoba.com/',
+    },
+    {
+      id: 'menya-hanabi',
+      priority: 3,
+      styleIds: ['taiwan-mazesoba'],
+      sourceUrl: 'https://www.menya-hanabi.com/taiwanmazesoba',
+    },
+    {
+      id: 'chukasoba-tomita',
+      priority: 4,
+      styleIds: ['gyokai-tsukemen'],
+      sourceUrl: 'https://www.tomita-cocoro.jp/',
+    },
+  ],
+  items: [
+    {
+      id: 'ippudo-shiromaru',
+      priority: 0,
+      storeId: 'ippudo-japan',
+      styleId: 'hakata',
+      coreIds: ['hakata:standard'],
+      subtypeIds: ['hakata:standard:thin-straight'],
+    },
+    {
+      id: 'ippudo-akamaru',
+      priority: 1,
+      storeId: 'ippudo-japan',
+      styleId: 'tonkotsu',
+      coreIds: ['tonkotsu:heavy'],
+      subtypeIds: ['tonkotsu:heavy:medium-thin-straight'],
+    },
+    {
+      id: 'yamatoya-631-ramen',
+      priority: 2,
+      storeId: 'yamatoya-japan',
+      styleId: 'iekei',
+      coreIds: ['iekei:heavy'],
+      subtypeIds: ['iekei:heavy:medium-thick-straight'],
+    },
+    {
+      id: 'yamatoya-ramen-shoyu',
+      priority: 3,
+      storeId: 'yamatoya-japan',
+      styleId: 'iekei',
+      coreIds: ['iekei:standard'],
+      subtypeIds: ['iekei:standard:medium-thick-straight'],
+    },
+    {
+      id: 'yamatoya-tsukemen-gyokai',
+      priority: 4,
+      storeId: 'yamatoya-japan',
+      styleId: 'gyokai-tsukemen',
+      coreIds: ['gyokai-tsukemen:standard'],
+      subtypeIds: ['gyokai-tsukemen:standard:medium-thick-straight'],
+    },
+    {
+      id: 'aburagumi-aburasoba',
+      priority: 5,
+      storeId: 'tokyo-aburagumi',
+      styleId: 'aburasoba',
+      coreIds: ['aburasoba:standard'],
+      subtypeIds: ['aburasoba:standard:medium-thick-straight'],
+      price: 880,
+      currency: 'JPY',
+    },
+    {
+      id: 'aburagumi-karamiso-aburasoba',
+      priority: 6,
+      storeId: 'tokyo-aburagumi',
+      styleId: 'aburasoba',
+      coreIds: ['aburasoba:heavy'],
+      subtypeIds: ['aburasoba:heavy:medium-thick-straight'],
+      price: 980,
+      currency: 'JPY',
+    },
+    {
+      id: 'hanabi-taiwan-mazesoba',
+      priority: 7,
+      storeId: 'menya-hanabi',
+      styleId: 'taiwan-mazesoba',
+      coreIds: ['taiwan-mazesoba:heavy'],
+      subtypeIds: ['taiwan-mazesoba:heavy:extra-thick'],
+    },
+    {
+      id: 'tomita-tsukemen',
+      priority: 8,
+      storeId: 'chukasoba-tomita',
+      styleId: 'gyokai-tsukemen',
+      coreIds: ['gyokai-tsukemen:heavy'],
+      subtypeIds: ['gyokai-tsukemen:heavy:extra-thick'],
+    },
+  ],
+}
+
+export interface CatalogDiagnostic {
+  readonly code:
+    | 'CATALOG_DUPLICATE_ID'
+    | 'CATALOG_DUPLICATE_PRIORITY'
+    | 'CATALOG_UNKNOWN_STYLE'
+    | 'CATALOG_UNKNOWN_STORE'
+    | 'CATALOG_STYLE_NOT_DECLARED'
+    | 'CATALOG_UNKNOWN_CORE'
+    | 'CATALOG_UNKNOWN_SUBTYPE'
+    | 'CATALOG_INSECURE_URL'
+    | 'CATALOG_PRICE_INVALID'
+  readonly entityId: string
+  readonly path: string
+  readonly message: string
+}
+
+function isHttpsUrl(value: string) {
+  try {
+    const url = new URL(value)
+    return url.protocol === 'https:' && Boolean(url.hostname)
+  } catch {
+    return false
   }
-  return { ok: true, catalog }
 }
 
-const records = [
-  ['shoyu-chintan', '醬油清湯', '醬油香與清澈出汁互相襯托，線條俐落。', '#c45b32'],
-  ['shio-chintan', '鹽味清湯', '以鹽味帶出鮮味，湯體乾淨而直接。', '#4c8291'],
-  ['chicken-chintan', '雞清湯', '清澈雞湯配上細緻雞油香，溫和耐吃。', '#d49a32'],
-  ['duck-chintan', '鴨清湯', '鴨脂香與清湯層次交疊，風味細長。', '#8e4c45'],
-  ['chicken-paitan', '雞白湯', '乳化雞湯帶來圓潤、厚實的包覆感。', '#d8aa58'],
-  ['duck-paitan', '鴨白湯', '濃郁鴨香與白湯質地，飽滿但不單調。', '#925f52'],
-  ['tonkotsu', '豚骨', '豬骨乳化湯體，濃厚、黏唇而有力量。', '#8f664c'],
-  ['hakata', '博多豚骨', '細直麵配上俐落豚骨湯，是經典博多節奏。', '#9e7458'],
-  ['iekei', '家系', '豚骨醬油、雞油與粗麵構成鮮明的重口輪廓。', '#6e3f32'],
-  ['jiro', '二郎系', '極粗麵、蒜、豆芽與背脂堆出份量感。', '#6f533d'],
-  ['miso', '味噌拉麵', '發酵甜鹹與濃郁湯體交織，厚實暖胃。', '#bd7229'],
-  ['sapporo', '札幌味噌', '炒香味噌、縮麵與油脂感，帶出北方風格。', '#c75d2c'],
-  ['gyokai', '魚介拉麵', '魚乾、節香與湯底融合，海味層次清楚。', '#356f79'],
-  ['shellfish-dashi', '貝出汁拉麵', '蛤蜊與貝類鮮味細緻延伸，清亮而有深度。', '#347f78'],
-  ['konbusui-tsukemen', '昆布水沾麵', '昆布水包裹麵體，呈現滑順清爽的鮮味。', '#2f8173'],
-  ['gyokai-tsukemen', '濃厚魚介沾麵', '粗麵搭配濃縮魚介沾汁，香氣集中有衝擊。', '#325e72'],
-  ['aburasoba', '油拌麵', '以油香和醬香包覆麵條，無湯卻飽滿。', '#b55235'],
-  ['taiwan-mazesoba', '台灣拌麵', '肉燥、蒜與辛香拌入麵條，濃烈有節奏。', '#9d3642'],
-] as const satisfies readonly (readonly [string, string, string, string])[]
+// Validates catalog references against the public style model and aggregates every issue.
+export function validateCatalogDataset(dataset: CatalogDataset): readonly CatalogDiagnostic[] {
+  const diagnostics: CatalogDiagnostic[] = []
+  const styles = new Map(styleModel.styles.map((style) => [style.id as string, style]))
+  const stores = new Map<string, CatalogStore>()
+  const report = (
+    code: CatalogDiagnostic['code'],
+    entityId: string,
+    path: string,
+    message: string,
+  ) => diagnostics.push({ code, entityId, path, message })
 
-const compiledCatalog = createPresentationCatalog(records.map(([
-  styleId, styleDisplayName, shortDescription, accent,
-]) => ({ styleId, styleDisplayName, shortDescription, accent })))
-
-if (!compiledCatalog.ok) throw new Error('Presentation catalog failed to compile')
-export const presentationCatalog = compiledCatalog.catalog
-
-export function adaptCandidateForPresentation(
-  candidate: EligibilityCandidate,
-  catalog: PresentationCatalog = presentationCatalog,
-): PresentationCandidate {
-  const record = catalog.get(candidate.styleId)
-  const shared = {
-    styleId: candidate.styleId,
-    coreId: candidate.coreId,
-    subtypeId: candidate.subtypeId,
-    score: candidate.score,
-    confidence: candidate.confidence,
-    decision: candidate.decision,
-    originalRank: candidate.originalRank,
-  } as const
-  if (!record) return { availability: 'unavailable', ...shared }
-  return {
-    availability: 'available',
-    ...shared,
-    styleDisplayName: record.styleDisplayName,
-    coreDisplayName: coreLabel(candidate.coreId),
-    subtypeDisplayName: subtypeLabel(candidate.subtypeId),
-    shortDescription: record.shortDescription,
-    accent: record.accent,
-    eligibilityFacts: candidate.reasons.map(({ exclusionOptionId }) => exclusionOptionId),
+  const checkUniquePriorities = (
+    records: readonly { readonly id: string; readonly priority: number }[],
+    collection: string,
+  ) => {
+    const seen = new Set<number>()
+    records.forEach((record, index) => {
+      if (!Number.isSafeInteger(record.priority) || seen.has(record.priority)) {
+        report('CATALOG_DUPLICATE_PRIORITY', record.id, `/${collection}/${index}/priority`,
+          `${record.id} needs a unique integer priority`)
+      }
+      seen.add(record.priority)
+    })
   }
-}
+  checkUniquePriorities(dataset.stores, 'stores')
+  checkUniquePriorities(dataset.items, 'items')
 
-export function adaptEligibilityResults(outcome: EligibilityOutcome) {
-  return Object.freeze({
-    primary: outcome.selectedPrimaryResults.map((candidate) => (
-      adaptCandidateForPresentation(candidate)
-    )),
-    alternatives: outcome.selectedAlternatives.map((candidate) => (
-      adaptCandidateForPresentation(candidate)
-    )),
-    blockedLead: outcome.blockedLead
-      ? adaptCandidateForPresentation(outcome.blockedLead)
-      : null,
+  dataset.stores.forEach((store, index) => {
+    if (stores.has(store.id)) {
+      report('CATALOG_DUPLICATE_ID', store.id, `/stores/${index}/id`, `duplicate store id ${store.id}`)
+    }
+    stores.set(store.id, store)
+    store.styleIds.forEach((styleId, styleIndex) => {
+      if (!styles.has(styleId)) {
+        report('CATALOG_UNKNOWN_STYLE', store.id, `/stores/${index}/styleIds/${styleIndex}`,
+          `${store.id} declares unknown style ${styleId}`)
+      }
+    })
+    if (store.sourceUrl !== undefined && !isHttpsUrl(store.sourceUrl)) {
+      report('CATALOG_INSECURE_URL', store.id, `/stores/${index}/sourceUrl`,
+        `${store.id} must use an https source URL`)
+    }
   })
+
+  const itemIds = new Set<string>()
+  dataset.items.forEach((item, index) => {
+    const path = `/items/${index}`
+    if (itemIds.has(item.id)) {
+      report('CATALOG_DUPLICATE_ID', item.id, `${path}/id`, `duplicate menu item id ${item.id}`)
+    }
+    itemIds.add(item.id)
+    const store = stores.get(item.storeId)
+    if (!store) {
+      report('CATALOG_UNKNOWN_STORE', item.id, `${path}/storeId`,
+        `${item.id} points to unknown store ${item.storeId}`)
+    } else if (!store.styleIds.includes(item.styleId)) {
+      report('CATALOG_STYLE_NOT_DECLARED', item.id, `${path}/styleId`,
+        `${item.id} uses style ${item.styleId} not declared by ${store.id}`)
+    }
+    const style = styles.get(item.styleId)
+    if (!style) {
+      report('CATALOG_UNKNOWN_STYLE', item.id, `${path}/styleId`,
+        `${item.id} points to unknown style ${item.styleId}`)
+      return
+    }
+    const cores = new Map(style.cores.map((core) => [core.id as string, core]))
+    item.coreIds.forEach((coreId, coreIndex) => {
+      if (!cores.has(coreId)) {
+        report('CATALOG_UNKNOWN_CORE', item.id, `${path}/coreIds/${coreIndex}`,
+          `${item.id} core ${coreId} does not belong to style ${item.styleId}`)
+      }
+    })
+    const applicableCores = item.coreIds.length
+      ? style.cores.filter((core) => item.coreIds.includes(core.id))
+      : style.cores
+    const subtypeIds = new Set<string>(applicableCores
+      .flatMap((core) => core.subtypes.map(({ id }) => id as string)))
+    item.subtypeIds.forEach((subtypeId, subtypeIndex) => {
+      if (!subtypeIds.has(subtypeId)) {
+        report('CATALOG_UNKNOWN_SUBTYPE', item.id, `${path}/subtypeIds/${subtypeIndex}`,
+          `${item.id} subtype ${subtypeId} does not belong to its cores`)
+      }
+    })
+    if ((item.price === undefined) !== (item.currency === undefined)
+      || (item.price !== undefined && !(Number.isFinite(item.price) && item.price >= 0))) {
+      report('CATALOG_PRICE_INVALID', item.id, `${path}/price`,
+        `${item.id} needs both a non-negative price and a currency, or neither`)
+    }
+  })
+  return diagnostics
+}
+
+const catalogDiagnostics = validateCatalogDataset(catalogDataset)
+if (catalogDiagnostics.length > 0) {
+  throw new Error(`Catalog dataset is invalid: ${catalogDiagnostics
+    .map(({ code, entityId }) => `${code} ${entityId}`).join(', ')}`)
+}
+
+function matchWeight(item: CatalogItem, target: CatalogTarget) {
+  const { weights } = catalogPolicy
+  return (item.styleId === target.styleId ? weights.style : 0)
+    + (item.coreIds.includes(target.coreId) ? weights.core : 0)
+    + (item.subtypeIds.includes(target.subtypeId) ? weights.subtype : 0)
+}
+
+function matchReason(weight: number): CatalogMatchReason {
+  const { matchReasonThresholds } = catalogPolicy
+  if (weight >= matchReasonThresholds.subtype) return 'subtype'
+  if (weight >= matchReasonThresholds.core) return 'core'
+  return 'style'
+}
+
+export function recommendCatalog(
+  target: CatalogTarget,
+  dataset: CatalogDataset = catalogDataset,
+): readonly CatalogRecommendation[] {
+  const stores = new Map(dataset.stores.map((store) => [store.id, store]))
+  const scored = dataset.items
+    .map((item) => ({ item, weight: matchWeight(item, target) }))
+    .filter(({ weight }) => weight > 0)
+    .sort((left, right) => right.weight - left.weight || left.item.priority - right.item.priority)
+  const groups = new Map<string, { items: CatalogItem[]; strongestWeight: number }>()
+  for (const { item, weight } of scored) {
+    const group = groups.get(item.storeId) ?? { items: [], strongestWeight: 0 }
+    if (group.items.length >= catalogPolicy.itemsPerStore) continue
+    groups.set(item.storeId, {
+      items: [...group.items, item],
+      strongestWeight: Math.max(group.strongestWeight, weight),
+    })
+  }
+  return [...groups.entries()]
+    .flatMap(([storeId, group]) => {
+      const store = stores.get(storeId)
+      return store
+        ? [{ store, items: group.items, matchReason: matchReason(group.strongestWeight) }]
+        : []
+    })
+    .slice(0, catalogPolicy.storesPerResult)
+}
+
+const priceFormatters: Readonly<Record<CatalogCurrency, Intl.NumberFormat>> = {
+  JPY: new Intl.NumberFormat('ja-JP', { style: 'currency', currency: 'JPY', maximumFractionDigits: 0 }),
+  TWD: new Intl.NumberFormat('zh-TW', { style: 'currency', currency: 'TWD', maximumFractionDigits: 0 }),
+}
+
+// Prices keep the legacy currency-native formatting regardless of the interface locale.
+export function formatCatalogPrice(item: CatalogItem) {
+  if (item.price === undefined || !item.currency) return null
+  return priceFormatters[item.currency].format(item.price)
 }
