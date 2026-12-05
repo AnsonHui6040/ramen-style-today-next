@@ -28,6 +28,8 @@ export const documentationDetectedConsumers = [
   'apps/web/src/questionnaire.ts',
   'apps/web/src/runtime.ts',
   'apps/web/src/web-persistence.ts',
+  'packages/quiz-events/scripts/generate-catalog.ts',
+  'packages/quiz-events/src/testing/synthetic.ts',
   'tools/parity/eligibility/parity.ts',
   'tools/parity/questions/observable-trace.ts',
   'tools/parity/questions/parity.ts',
