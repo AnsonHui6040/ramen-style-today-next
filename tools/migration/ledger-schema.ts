@@ -733,7 +733,7 @@ const completionGatePolicies = new Map<string, ReadonlySet<string>>([
 ])
 
 const entrySchema = z.strictObject({
-  batch: z.enum(['0', '1', '2A', '2B', '3A', '3B', '3C', 'Web']),
+  batch: z.enum(['0', '1', '2A', '2B', '3A', '3B', '3C', 'Web', 'Data']),
   status: z.enum(['in-review', 'in-progress', 'complete']),
   foundationCommit: fullShaSchema.optional(),
   implementationSha: fullShaSchema.optional(),

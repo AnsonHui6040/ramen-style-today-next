@@ -1,0 +1,17 @@
+{
+  "name": "@ramen-style/quiz-events",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing/index.ts"
+  },
+  "scripts": {
+    "catalog:generate": "tsx scripts/generate-catalog.ts --write",
+    "catalog:check": "tsx scripts/generate-catalog.ts --check"
+  },
+  "dependencies": {
+    "@ramen-style/classification-core": "0.1.0"
+  }
+}
