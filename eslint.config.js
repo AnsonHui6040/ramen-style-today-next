@@ -3,7 +3,7 @@ import tseslint from 'typescript-eslint'
 
 export default tseslint.config(
   {
-    ignores: ['**/dist/**', 'coverage/**'],
+    ignores: ['**/dist/**', 'coverage/**', 'apps/analytics/.next/**', 'apps/analytics/out/**', 'apps/analytics/next-env.d.ts', '.local/**'],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
