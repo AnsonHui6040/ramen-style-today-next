@@ -29,6 +29,11 @@ export const documentationDetectedConsumers = [
   'apps/web/src/runtime.ts',
   'apps/web/src/web-persistence.ts',
   'tools/parity/eligibility/parity.ts',
+  'tools/parity/exhaustive/evaluate-chunk.ts',
+  'tools/parity/exhaustive/projection.ts',
+  'tools/parity/exhaustive/space.ts',
+  'tools/parity/legacy-flow/codex-engine.ts',
+  'tools/parity/legacy-flow/codex-restore.ts',
   'tools/parity/questions/observable-trace.ts',
   'tools/parity/questions/parity.ts',
   'tools/parity/scoring/parity.ts',
@@ -106,8 +111,10 @@ const scoringTests = [
   'packages/classification-core/src/compiler/scoring-policy/compile.test.ts',
   'packages/classification-core/src/compiler/scoring-policy/proof.test.ts',
   'packages/classification-core/src/scoring/score.test.ts',
+  'packages/classification-core/src/evaluator/create.test.ts',
   'tools/scoring/generate-classification-model.test.ts',
   'tools/parity/scoring/parity.test.ts',
+  'tools/parity/exhaustive/exhaustive.test.ts',
 ] as const
 const scoringGeneratedArtifacts = [
   'packages/classification-core/src/generated/classification-model.ts',
@@ -116,6 +123,8 @@ const scoringEvidence = [
   'tools/parity/fixtures/scoring/legacy-v1/manifest.json',
   'tools/parity/scoring/verify-fixtures.ts',
   'tools/parity/scoring/parity.ts',
+  'tools/parity/fixtures/exhaustive/legacy-digests.json',
+  'tools/parity/exhaustive/run.ts',
 ] as const
 
 const eligibilityValidators = [
@@ -132,12 +141,16 @@ const eligibilityConsumers = [
 const eligibilityTests = [
   'packages/classification-core/src/compiler/eligibility-policy/compile.test.ts',
   'packages/classification-core/src/eligibility/evaluate.test.ts',
+  'packages/classification-core/src/evaluator/create.test.ts',
   'tools/parity/eligibility/parity.test.ts',
+  'tools/parity/exhaustive/exhaustive.test.ts',
 ] as const
 const eligibilityEvidence = [
   'tools/parity/fixtures/eligibility/legacy-v1/manifest.json',
   'tools/parity/eligibility/verify-fixtures.ts',
   'tools/parity/eligibility/parity.ts',
+  'tools/parity/fixtures/exhaustive/legacy-digests.json',
+  'tools/parity/exhaustive/run.ts',
 ] as const
 
 function uniqueSources(values: readonly { readonly sourceFile: string }[]) {

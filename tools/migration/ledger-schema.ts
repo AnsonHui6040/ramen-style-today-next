@@ -368,6 +368,66 @@ export const webProductProtectedMaintenancePaths = [
   'tools/migration/ledger-schema.ts',
 ] as const
 
+/**
+ * Accepted Batch 3B and Batch 3C files the exhaustive legacy parity batch may change: the
+ * displayed-confidence and click-order fixes and their tests, the public batch evaluator
+ * export, the 3C design amendment, and the runtime import approval for the evaluator.
+ */
+export const parityMaintenancePaths = [
+  'docs/superpowers/specs/2026-07-17-batch-3c-eligibility-design.md',
+  'packages/classification-core/src/compiler/styles/serialize.test.ts',
+  'packages/classification-core/src/contracts/deep-freeze.ts',
+  'packages/classification-core/src/contracts/eligibility.ts',
+  'packages/classification-core/src/eligibility/evaluate.test.ts',
+  'packages/classification-core/src/eligibility/evaluate.ts',
+  'packages/classification-core/src/index.test.ts',
+  'packages/classification-core/src/index.ts',
+  'packages/classification-core/src/scoring/answers.test.ts',
+  'packages/classification-core/src/scoring/answers.ts',
+  'packages/classification-core/src/scoring/invariants.test.ts',
+  'packages/classification-core/src/scoring/score.test.ts',
+  'packages/classification-core/src/scoring/score.ts',
+  'tools/validation/check-runtime-imports.ts',
+] as const
+
+export const parityOwnedScopes = [
+  'packages/classification-core/src/evaluator',
+  'tools/parity/exhaustive',
+  'tools/parity/fixtures/exhaustive',
+  'tools/parity/fixtures/legacy-flow',
+  'tools/parity/legacy-flow',
+] as const
+
+export const parityNewOwners = [
+  'docs/superpowers/specs/2026-12-06-exhaustive-legacy-parity-design.md',
+  'packages/classification-core/src/evaluator/create.test.ts',
+  'packages/classification-core/src/evaluator/create.ts',
+  'packages/classification-core/src/evaluator/index.ts',
+  'tools/parity/exhaustive/evaluate-chunk.ts',
+  'tools/parity/exhaustive/exhaustive.test.ts',
+  'tools/parity/exhaustive/fixture.ts',
+  'tools/parity/exhaustive/legacy-oracle.ts',
+  'tools/parity/exhaustive/projection.ts',
+  'tools/parity/exhaustive/run.ts',
+  'tools/parity/exhaustive/space.ts',
+  'tools/parity/exhaustive/worker.ts',
+  'tools/parity/fixtures/exhaustive/legacy-digests.json',
+  'tools/parity/fixtures/legacy-flow/legacy-flow-digests.json',
+  'tools/parity/legacy-flow/classify.ts',
+  'tools/parity/legacy-flow/codex-engine.ts',
+  'tools/parity/legacy-flow/codex-restore.ts',
+  'tools/parity/legacy-flow/compare.ts',
+  'tools/parity/legacy-flow/engine.ts',
+  'tools/parity/legacy-flow/fixture.ts',
+  'tools/parity/legacy-flow/legacy-engine.ts',
+  'tools/parity/legacy-flow/legacy-flow.test.ts',
+  'tools/parity/legacy-flow/legacy-restore.ts',
+  'tools/parity/legacy-flow/restore-classify.ts',
+  'tools/parity/legacy-flow/restore-scenarios.ts',
+  'tools/parity/legacy-flow/run.ts',
+  'tools/parity/legacy-flow/scenarios.ts',
+] as const
+
 export const batch3AProtectedStylePaths = [
   'packages/classification-core/src/compiler/styles/**',
   'packages/classification-core/src/definitions/styles/**',
@@ -682,7 +742,7 @@ const completionGatePolicies = new Map<string, ReadonlySet<string>>([
 ])
 
 const entrySchema = z.strictObject({
-  batch: z.enum(['0', '1', '2A', '2B', '3A', '3B', '3C', 'Web']),
+  batch: z.enum(['0', '1', '2A', '2B', '3A', '3B', '3C', 'Web', 'Parity']),
   status: z.enum(['in-review', 'in-progress', 'complete']),
   foundationCommit: fullShaSchema.optional(),
   implementationSha: fullShaSchema.optional(),
@@ -840,6 +900,32 @@ const entrySchema = z.strictObject({
       code: 'custom',
       path: ['verification'],
       message: 'the in-progress Web product slice must not record acceptance evidence',
+    })
+  }
+  if (entry.batch === 'Parity') {
+    if (entry.status !== 'in-progress') context.addIssue({
+      code: 'custom',
+      path: ['status'],
+      message: 'the exhaustive legacy parity batch must remain in-progress',
+    })
+    if (JSON.stringify(entry.ownedScopes) !== JSON.stringify(parityOwnedScopes)) {
+      context.addIssue({
+        code: 'custom',
+        path: ['ownedScopes'],
+        message: `the exhaustive legacy parity batch owns exactly: ${parityOwnedScopes.join(', ')}`,
+      })
+    }
+    if (JSON.stringify(entry.newOwners) !== JSON.stringify(parityNewOwners)) {
+      context.addIssue({
+        code: 'custom',
+        path: ['newOwners'],
+        message: 'the exhaustive legacy parity batch requires the exact closed new-owner inventory',
+      })
+    }
+    if (entry.verification.length !== 0) context.addIssue({
+      code: 'custom',
+      path: ['verification'],
+      message: 'the in-progress exhaustive legacy parity batch must not record acceptance evidence',
     })
   }
   if (entry.batch === '2B') {

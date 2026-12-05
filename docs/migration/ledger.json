@@ -898,6 +898,66 @@
       "transformation": "Introduces the first internal runnable Web product slice over accepted public classification runtime contracts.",
       "behavior": "internal-runnable-product-no-acceptance-promotion",
       "verification": []
+    },
+    {
+      "batch": "Parity",
+      "status": "in-progress",
+      "legacySources": [
+        "src/App.tsx",
+        "src/config/catalog.ts",
+        "src/config/questions.ts",
+        "src/config/styles.ts",
+        "src/data/catalog.json",
+        "src/data/questions.json",
+        "src/data/styles.json",
+        "src/domain/catalog.ts",
+        "src/domain/questionRules.ts",
+        "src/domain/schema.ts",
+        "src/domain/types.ts",
+        "src/i18n.ts",
+        "src/lib/catalog/enricher.ts",
+        "src/lib/scoring/explainer.ts",
+        "src/lib/scoring/scorer.ts"
+      ],
+      "ownedScopes": [
+        "packages/classification-core/src/evaluator",
+        "tools/parity/exhaustive",
+        "tools/parity/fixtures/exhaustive",
+        "tools/parity/fixtures/legacy-flow",
+        "tools/parity/legacy-flow"
+      ],
+      "newOwners": [
+        "docs/superpowers/specs/2026-12-06-exhaustive-legacy-parity-design.md",
+        "packages/classification-core/src/evaluator/create.test.ts",
+        "packages/classification-core/src/evaluator/create.ts",
+        "packages/classification-core/src/evaluator/index.ts",
+        "tools/parity/exhaustive/evaluate-chunk.ts",
+        "tools/parity/exhaustive/exhaustive.test.ts",
+        "tools/parity/exhaustive/fixture.ts",
+        "tools/parity/exhaustive/legacy-oracle.ts",
+        "tools/parity/exhaustive/projection.ts",
+        "tools/parity/exhaustive/run.ts",
+        "tools/parity/exhaustive/space.ts",
+        "tools/parity/exhaustive/worker.ts",
+        "tools/parity/fixtures/exhaustive/legacy-digests.json",
+        "tools/parity/fixtures/legacy-flow/legacy-flow-digests.json",
+        "tools/parity/legacy-flow/classify.ts",
+        "tools/parity/legacy-flow/codex-engine.ts",
+        "tools/parity/legacy-flow/codex-restore.ts",
+        "tools/parity/legacy-flow/compare.ts",
+        "tools/parity/legacy-flow/engine.ts",
+        "tools/parity/legacy-flow/fixture.ts",
+        "tools/parity/legacy-flow/legacy-engine.ts",
+        "tools/parity/legacy-flow/legacy-flow.test.ts",
+        "tools/parity/legacy-flow/legacy-restore.ts",
+        "tools/parity/legacy-flow/restore-classify.ts",
+        "tools/parity/legacy-flow/restore-scenarios.ts",
+        "tools/parity/legacy-flow/run.ts",
+        "tools/parity/legacy-flow/scenarios.ts"
+      ],
+      "transformation": "Restores legacy displayed confidence, low-confidence, and click-order behaviour after eligibility, adds a public batch evaluator, and proves every valid legacy answer set under every effective exclusion class (and the flow, selection, and restore surfaces) against the frozen legacy app with frozen per-chunk digests.",
+      "behavior": "legacy-visible-classification-parity-restored",
+      "verification": []
     }
   ]
 }

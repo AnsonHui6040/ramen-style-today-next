@@ -17581,6 +17581,8 @@
         "tools/validation/validate-classification.ts"
       ],
       "evidence": [
+        "tools/parity/exhaustive/run.ts",
+        "tools/parity/fixtures/exhaustive/legacy-digests.json",
         "tools/parity/fixtures/scoring/legacy-v1/manifest.json",
         "tools/parity/scoring/parity.ts",
         "tools/parity/scoring/verify-fixtures.ts"
@@ -17603,7 +17605,9 @@
         "packages/classification-core/src/compiler/scoring-policy/compile.test.ts",
         "packages/classification-core/src/compiler/scoring-policy/proof.test.ts",
         "packages/classification-core/src/compiler/scoring-policy/source-schema.test.ts",
+        "packages/classification-core/src/evaluator/create.test.ts",
         "packages/classification-core/src/scoring/score.test.ts",
+        "tools/parity/exhaustive/exhaustive.test.ts",
         "tools/parity/scoring/parity.test.ts",
         "tools/scoring/generate-classification-model.test.ts"
       ],
@@ -17624,7 +17628,9 @@
       "evidence": [
         "tools/parity/eligibility/parity.ts",
         "tools/parity/eligibility/verify-fixtures.ts",
-        "tools/parity/fixtures/eligibility/legacy-v1/manifest.json"
+        "tools/parity/exhaustive/run.ts",
+        "tools/parity/fixtures/eligibility/legacy-v1/manifest.json",
+        "tools/parity/fixtures/exhaustive/legacy-digests.json"
       ],
       "generatedArtifacts": [
         "packages/classification-core/src/generated/classification-model.ts"
@@ -17643,7 +17649,9 @@
       "tests": [
         "packages/classification-core/src/compiler/eligibility-policy/compile.test.ts",
         "packages/classification-core/src/eligibility/evaluate.test.ts",
-        "tools/parity/eligibility/parity.test.ts"
+        "packages/classification-core/src/evaluator/create.test.ts",
+        "tools/parity/eligibility/parity.test.ts",
+        "tools/parity/exhaustive/exhaustive.test.ts"
       ],
       "validators": [
         "packages/classification-core/src/compiler/eligibility-policy/compile.ts",

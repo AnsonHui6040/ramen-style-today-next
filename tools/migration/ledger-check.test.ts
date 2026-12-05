@@ -19,6 +19,7 @@ import {
   checkLedger,
   checkLedgerOffline,
   collectGitChangedPaths,
+  parityMaintainsPath,
   verifyExactMetadataBoundary,
   verifySemanticAncestry,
 } from './ledger-check.js'
@@ -46,6 +47,9 @@ import {
   batch3CNewOwners,
   batch3CVerificationPaths,
   migrationLedgerSchema,
+  parityMaintenancePaths,
+  parityNewOwners,
+  parityOwnedScopes,
   protectedQuestionBaseline,
 } from './ledger-schema.js'
 import { renderLedger } from './render-ledger.js'
@@ -1868,6 +1872,49 @@ describe('first runnable Web product ownership', () => {
       Object.assign(input.entries.find(({ batch }) => batch === 'Web')!, overrides)
       expect(migrationLedgerSchema.safeParse(input).success).toBe(false)
     }
+  })
+})
+
+describe('exhaustive legacy parity ownership', () => {
+  const parity = () => ledger.entries.find(({ batch }) => batch === 'Parity')!
+
+  test('remains in-progress with exact scoped owners and no acceptance evidence', () => {
+    expect(parity().ownedScopes).toEqual([...parityOwnedScopes])
+    expect(parity().newOwners).toEqual([...parityNewOwners])
+    for (const overrides of [
+      { status: 'complete' },
+      { ownedScopes: parityOwnedScopes.slice(1) },
+      { newOwners: parityNewOwners.slice(1) },
+      { implementationSha: candidateSha },
+      {
+        verification: [{
+          gate: 'parity-local-verify',
+          command: 'npm run verify',
+          outcome: 'passed',
+          evidence: 'premature acceptance evidence',
+        }],
+      },
+    ]) {
+      const input = structuredClone(ledger)
+      Object.assign(input.entries.find(({ batch }) => batch === 'Parity')!, overrides)
+      expect(migrationLedgerSchema.safeParse(input).success).toBe(false)
+    }
+  })
+
+  test('maintains only the listed accepted scoring and eligibility files', () => {
+    const withParity = ledger.entries
+    const withoutParity = ledger.entries.filter(({ batch }) => batch !== 'Parity')
+    for (const file of parityMaintenancePaths) {
+      expect(parityMaintainsPath(withParity, file)).toBe(true)
+      expect(parityMaintainsPath(withoutParity, file)).toBe(false)
+    }
+    for (const file of [
+      'packages/classification-core/src/scoring/rank.ts',
+      'packages/classification-core/src/eligibility/index.ts',
+      'packages/classification-core/src/generated/classification-model.ts',
+      'tools/parity/scoring/parity.ts',
+      'tools/parity/fixtures/eligibility/legacy-v1/manifest.json',
+    ]) expect(parityMaintainsPath(withParity, file)).toBe(false)
   })
 })
 

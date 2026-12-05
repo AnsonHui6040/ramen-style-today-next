@@ -28,6 +28,14 @@
     "parity:scoring:extract": "tsx tools/parity/scoring/extract.ts",
     "parity:eligibility": "tsx tools/parity/eligibility/parity.ts",
     "parity:eligibility:extract": "tsx tools/parity/eligibility/extract.ts",
+    "parity:exhaustive:all256": "tsx tools/parity/exhaustive/run.ts --mode all256 --chunks all",
+    "parity:exhaustive:check": "tsx tools/parity/exhaustive/run.ts --mode check --chunks all",
+    "parity:exhaustive:legacy": "tsx tools/parity/exhaustive/run.ts --mode legacy --chunks all",
+    "parity:exhaustive:sample": "tsx tools/parity/exhaustive/run.ts --mode check --chunks sample",
+    "parity:extract:host": "tsx tools/parity/shared/run-extractor.ts",
+    "parity:legacy-flow": "tsx tools/parity/legacy-flow/run.ts --legacy-checkout",
+    "parity:legacy-flow:check": "tsx tools/parity/legacy-flow/run.ts --check",
+    "parity:legacy-flow:sample": "tsx tools/parity/legacy-flow/run.ts --check --sample",
     "parity:styles": "tsx tools/parity/styles/parity.ts",
     "questions:check": "tsx tools/questions/generate-question-model.ts --check",
     "questions:generate": "tsx tools/questions/generate-question-model.ts --write",
@@ -39,7 +47,7 @@
     "build": "tsc -b packages/classification-core && npm run build --workspace @ramen-style/web",
     "test:web": "vitest run apps/web/src",
     "test:browser": "playwright test --config apps/web/playwright.config.ts",
-    "verify": "npm run lint && npm test && npm run typecheck && npm run build && npm run classification:validate && npm run questions:check && npm run styles:check && npm run classification-model:check && npm run runtime:imports:check && npm run parity:questions && npm run parity:persistence && npm run parity:styles && npm run parity:scoring && npm run parity:eligibility && npm run classification:index:check && npm run migration:ledger:check",
+    "verify": "npm run lint && npm test && npm run typecheck && npm run build && npm run classification:validate && npm run questions:check && npm run styles:check && npm run classification-model:check && npm run runtime:imports:check && npm run parity:questions && npm run parity:persistence && npm run parity:styles && npm run parity:scoring && npm run parity:eligibility && npm run parity:exhaustive:sample && npm run classification:index:check && npm run migration:ledger:check",
     "verify:acceptance": "npm run verify && tsx tools/acceptance/verify-acceptance.ts"
   },
   "devDependencies": {

@@ -19,6 +19,7 @@ import {
   migrationLedgerSchema,
   protectedQuestionBaseline,
   webProductProtectedMaintenancePaths,
+  parityMaintenancePaths,
 } from './ledger-schema.js'
 import { renderLedger } from './render-ledger.js'
 
@@ -146,6 +147,15 @@ function matchesSemanticPath(file: string, semanticPath: string) {
     return file.startsWith(`${directory}/`)
   }
   return file === semanticPath
+}
+
+/** Accepted Batch 3B/3C paths an in-progress exhaustive parity batch is approved to change. */
+export function parityMaintainsPath(
+  entries: readonly { readonly batch: string }[],
+  file: string,
+) {
+  return entries.some(({ batch }) => batch === 'Parity')
+    && parityMaintenancePaths.some((path) => matchesSemanticPath(file, path))
 }
 
 function changedProtectedMaintenancePath(
@@ -473,7 +483,8 @@ export async function checkLedgerOffline(
               && ![
                 ...batch3CImplementationPaths,
                 ...batch3CVerificationPaths,
-              ].some((path) => matchesSemanticPath(file, path))) errors.push(
+              ].some((path) => matchesSemanticPath(file, path))
+              && !parityMaintainsPath(base.ledger.entries, file)) errors.push(
               `Batch 3B protected scoring path changed after accepted metadata SHA: ${file}`,
             )
           }
@@ -570,7 +581,8 @@ export async function checkLedgerOffline(
             ].some((path) => matchesSemanticPath(file, path))
               && !webProductProtectedMaintenancePaths.some(
                 (path) => matchesSemanticPath(file, path),
-              )) errors.push(
+              )
+              && !parityMaintainsPath(base.ledger.entries, file)) errors.push(
               `Batch 3C protected eligibility path changed after accepted metadata SHA: ${file}`,
             )
           }

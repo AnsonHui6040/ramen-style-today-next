@@ -8,6 +8,11 @@
 
 **Frozen legacy source:** commit `eebf00b7ddfbbe6f01ff598e57f1e17197068a37`, tree `3e527de876cfeccfd3154ddc492830d71c4cfd9a`
 
+**Amended:** 2026-12-06 by the
+[exhaustive legacy parity design](2026-12-06-exhaustive-legacy-parity-design.md):
+eligibility recomputes displayed confidence and reports the legacy low-confidence flag
+(see "Displayed confidence amendment" below).
+
 ## Purpose and boundaries
 
 Batch 3C adds one deterministic eligibility layer after scoring:
@@ -125,10 +130,11 @@ A successful outcome contains:
 - bounded reason objects and a reconstructable eligibility trace; and
 - an empty diagnostics array.
 
-Confidence is copied only when it already exists in the scoring candidate.
+~~Confidence is copied only when it already exists in the scoring candidate.
 Eligibility never computes or reassigns confidence; a replacement outside the
 original displayed slice therefore carries `confidence: null` while retaining
-its score and full scoring trace.
+its score and full scoring trace.~~ Superseded by the displayed confidence
+amendment below.
 
 Successful candidate decisions are only `eligible` or `blocked`. `unavailable`
 means the supplied scoring result is not the required complete ranking;
@@ -196,7 +202,29 @@ as observed legacy parity. Valid observed legacy cases require zero waivers.
 Parity compares candidate decisions, reason facts, selected lead/results,
 alternatives, stable ordering, no-primary/no-eligible facts, and legacy warning
 lead. It excludes confidence recomputation, localized sentences, catalog,
-Finder, web shapes, and medical wording.
+Finder, web shapes, and medical wording. (Displayed confidence and the
+low-confidence flag are proven exhaustively by the amendment below.)
+
+## Displayed confidence amendment
+
+The exhaustive comparison against the frozen legacy app (369,966 answer sets x 64
+effective exclusion classes) showed that legacy computes displayed confidence after the
+exclusion partition: `withConfidence` runs over each eligible displayed list, so a
+replacement or promoted style is scored against its new neighbour, and
+`isLowConfidence` reads that displayed list. The accepted behavior is amended:
+
+- `ScoringOutcome` is unchanged and keeps the pre-eligibility confidence.
+- Each displayed eligible candidate carries `confidence` recomputed with the accepted
+  scoring confidence policy over the displayed list it belongs to (primary results or
+  alternatives), plus `confidenceTrace` and `displayPosition`. Candidates that are not
+  displayed, including the blocked lead, carry `null` (legacy shows a placeholder 0).
+- `EligibilityOutcome.lowConfidence` and `trace.lowConfidence` evaluate the accepted
+  low-confidence rule over the eligible displayed primary results, with legacy's
+  floating-point lead comparison.
+
+Ranking, decisions, reasons, selected results and every accepted identity are
+unchanged, and the accepted eligibility corpus still passes. Consumers that display
+results must read the eligibility outcome, not the scoring outcome.
 
 ## Acceptance boundary
 
