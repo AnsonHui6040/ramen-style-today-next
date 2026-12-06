@@ -3,7 +3,12 @@
 node_modules/
 dist/
 coverage/
+output/playwright/
 *.tsbuildinfo
 .env
 .env.*
 !.env.example
+.local/
+apps/analytics/.next/
+apps/analytics/out/
+apps/analytics/next-env.d.ts

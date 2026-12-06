@@ -116,3 +116,942 @@ Baseline: `AnsonHui6040/ramen-style-today@eebf00b7ddfbbe6f01ff598e57f1e17197068a
 - `batch1-remote-ci`: `GitHub Actions CI / verify` — passed; the pushed acceptance candidate completed the Node 24 verify job successfully
   - Commit: `3cd7ac638f650d783b33f27feb993fbadf35493f`
   - Run: https://github.com/AnsonHui6040/ramen-style-today-next/actions/runs/29182637883
+
+## Batch 2A — complete
+
+- Behavior: `no-production-runtime-change`
+- Transformation: Added closed serializable question contracts, transcribed the frozen eight-question legacy inventory into declarative production definitions, derived deterministic canonical question and semantic dependency graph data, proved finite question-flow semantics, compiled the proof output into a deterministic tracked question artifact with distinct source and semantic hashes, and added browser-neutral draft decoding, canonical fixed-point flow evaluation, atomic submitted-answer transitions, generic pending-selection interactions, and stable-ID navigation; application runtime behavior remains unchanged.
+- Implementation SHA: `ecf9f5b4791862471d0898da7283ba4a40d3fbf9`
+
+### Legacy sources
+
+- `src/data/questions.json`
+- `src/domain/questionRules.ts`
+
+### New owners
+
+- `docs/migration/incidents/2026-07-13-legacy-cache-isolation.md`
+- `docs/superpowers/plans/2026-07-13-batch-2a-questions-flow.md`
+- `docs/superpowers/specs/2026-07-13-batch-2a-questions-flow-design.md`
+- `packages/classification-core/src/compiler/questions/canonicalize.test.ts`
+- `packages/classification-core/src/compiler/questions/canonicalize.ts`
+- `packages/classification-core/src/compiler/questions/compile.test.ts`
+- `packages/classification-core/src/compiler/questions/compile.ts`
+- `packages/classification-core/src/compiler/questions/dependencies.test.ts`
+- `packages/classification-core/src/compiler/questions/dependencies.ts`
+- `packages/classification-core/src/compiler/questions/explore.test.ts`
+- `packages/classification-core/src/compiler/questions/explore.ts`
+- `packages/classification-core/src/compiler/questions/proof.test.ts`
+- `packages/classification-core/src/compiler/questions/proof.ts`
+- `packages/classification-core/src/compiler/questions/serialize.test.ts`
+- `packages/classification-core/src/compiler/questions/serialize.ts`
+- `packages/classification-core/src/compiler/questions/source-schema.test.ts`
+- `packages/classification-core/src/compiler/questions/source-schema.ts`
+- `packages/classification-core/src/compiler/questions/test-fixtures.ts`
+- `packages/classification-core/src/contracts/deep-freeze.test.ts`
+- `packages/classification-core/src/contracts/deep-freeze.ts`
+- `packages/classification-core/src/contracts/question-model.ts`
+- `packages/classification-core/src/definitions/classification.ts`
+- `packages/classification-core/src/definitions/questions.test.ts`
+- `packages/classification-core/src/definitions/questions.ts`
+- `packages/classification-core/src/flow/apply-answer.test.ts`
+- `packages/classification-core/src/flow/apply-answer.ts`
+- `packages/classification-core/src/flow/decode.test.ts`
+- `packages/classification-core/src/flow/decode.ts`
+- `packages/classification-core/src/flow/evaluate.test.ts`
+- `packages/classification-core/src/flow/evaluate.ts`
+- `packages/classification-core/src/flow/index.ts`
+- `packages/classification-core/src/flow/navigation.test.ts`
+- `packages/classification-core/src/flow/navigation.ts`
+- `packages/classification-core/src/flow/pending-selection.test.ts`
+- `packages/classification-core/src/flow/pending-selection.ts`
+- `packages/classification-core/src/flow/test-fixtures.ts`
+- `packages/classification-core/src/flow/types.ts`
+- `packages/classification-core/src/generated/question-model.ts`
+- `tools/acceptance/verify-acceptance.test.ts`
+- `tools/acceptance/verify-acceptance.ts`
+- `tools/parity/fixtures/questions/expected-divergences.json`
+- `tools/parity/fixtures/questions/legacy-v1/cases.json`
+- `tools/parity/fixtures/questions/legacy-v1/manifest.json`
+- `tools/parity/questions/compare.test.ts`
+- `tools/parity/questions/compare.ts`
+- `tools/parity/questions/contracts.test.ts`
+- `tools/parity/questions/contracts.ts`
+- `tools/parity/questions/extract.ts`
+- `tools/parity/questions/extractor.test.ts`
+- `tools/parity/questions/extractor.ts`
+- `tools/parity/questions/legacy-instrumentation.patch`
+- `tools/parity/questions/observable-trace.test.ts`
+- `tools/parity/questions/observable-trace.ts`
+- `tools/parity/questions/parity.test.ts`
+- `tools/parity/questions/parity.ts`
+- `tools/parity/questions/seeds.json`
+- `tools/parity/questions/test-fixtures.ts`
+- `tools/questions/generate-question-model.test.ts`
+- `tools/questions/generate-question-model.ts`
+- `tools/validation/check-runtime-imports.test.ts`
+- `tools/validation/check-runtime-imports.ts`
+
+### Semantic paths
+
+- `packages/classification-core/src/definitions/questions.ts`
+- `packages/classification-core/src/compiler/questions/**`
+- `packages/classification-core/src/generated/question-model.ts`
+- `packages/classification-core/src/flow/**`
+- `tools/parity/questions/**`
+- `tools/parity/fixtures/questions/**`
+
+### Incidents
+
+- `docs/migration/incidents/2026-07-13-legacy-cache-isolation.md`
+
+### Controlled maintenance
+
+- Status: `complete`
+- Historical Batch 2A semantic implementation remains unchanged.
+- Maintenance SHA: `b65012bddbb1f98681f907ba6d3dacb8fb1de430`
+
+#### Approved maintenance paths
+
+- `tools/parity/shared/**`
+- `tools/parity/questions/contracts.ts`
+- `tools/parity/questions/contracts.test.ts`
+- `tools/parity/questions/extractor.ts`
+- `tools/parity/questions/extractor.test.ts`
+- `tools/parity/fixtures/questions/legacy-v1/manifest.json`
+
+#### Protected question baseline
+
+- modelVersion: `batch2a.1.0`
+- semanticHash: `d1bd2fcecabcfde8a7512b530d9cbec7f2fc0bb1d62ad65cbece2799be753c0d`
+- generatedArtifactHash: `48386ff2d6b3e9de7944169a2c3edb9992187257dd8573a107e2b15f7d80bd43`
+- casesHash: `89d7f7588c27f6c243eb28bb606c711d881d1223c34c62216d1df39a098419f3`
+- fixtureContentHash: `89d7f7588c27f6c243eb28bb606c711d881d1223c34c62216d1df39a098419f3`
+- seedsHash: `f7a37a15c9b9fbdbd3b10311d3f11f1efdea548d6ba835605d1a987ca694173b`
+- instrumentationHash: `cbf5018a0d890fcb3d5915cd2c8e9abde3d93178ebcaa4082823d0f5a21809ba`
+- sourceCommit: `eebf00b7ddfbbe6f01ff598e57f1e17197068a37`
+- sourceTreeHash: `3e527de876cfeccfd3154ddc492830d71c4cfd9a`
+
+#### Maintenance verification
+
+- `batch2a-maintenance-local-verify`: `npm run verify` — passed; all approved Batch 2A maintenance invariant and verification gates passed
+- `batch2a-maintenance-remote-ci`: `GitHub Actions CI / verify` — passed; the pushed maintenance candidate completed the Node 24 verify job successfully
+  - Commit: `b65012bddbb1f98681f907ba6d3dacb8fb1de430`
+  - Run: https://github.com/AnsonHui6040/ramen-style-today-next/actions/runs/29351472034
+
+### Verification
+
+- `batch2a-local-verify`: `npm run verify` — passed; all Batch 2A offline compiler, artifact, runtime, observable trace projection parity, documentation, and ledger gates passed
+- `batch2a-remote-ci`: `GitHub Actions CI / verify` — passed; the pushed acceptance candidate completed the Node 24 verify job successfully
+  - Commit: `ecf9f5b4791862471d0898da7283ba4a40d3fbf9`
+  - Run: https://github.com/AnsonHui6040/ramen-style-today-next/actions/runs/29311063386
+
+## Batch 2B — complete
+
+- Behavior: `no-production-runtime-change`
+- Transformation: Implemented a pure bounded persistence core with explicit schema and question-model migration, deterministic submitted-state repair, stable resume resolution, frozen legacy observations, current contract verification, and pre-acceptance provenance and ownership wiring; storage integration and production cutover remain out of scope.
+- Implementation SHA: `30b71e3305b0e48a7c77e4869e2411c17941ebb8`
+
+### Legacy sources
+
+- `src/App.tsx`
+- `src/domain/schema.ts`
+- `src/domain/types.ts`
+
+### New owners
+
+- `docs/superpowers/plans/2026-07-14-batch-2b-persistence-repair.md`
+- `docs/superpowers/specs/2026-07-14-batch-2b-persistence-repair-design.md`
+- `packages/classification-core/src/contracts/provenance.ts`
+- `packages/classification-core/src/persistence/contract-matrix.test.ts`
+- `packages/classification-core/src/persistence/contracts.test.ts`
+- `packages/classification-core/src/persistence/contracts.ts`
+- `packages/classification-core/src/persistence/create-payload.test.ts`
+- `packages/classification-core/src/persistence/create-payload.ts`
+- `packages/classification-core/src/persistence/decode-answers.test.ts`
+- `packages/classification-core/src/persistence/decode-answers.ts`
+- `packages/classification-core/src/persistence/decode-envelope.test.ts`
+- `packages/classification-core/src/persistence/decode-envelope.ts`
+- `packages/classification-core/src/persistence/decode-v1.test.ts`
+- `packages/classification-core/src/persistence/decode-v1.ts`
+- `packages/classification-core/src/persistence/determinism.test.ts`
+- `packages/classification-core/src/persistence/diagnostics.ts`
+- `packages/classification-core/src/persistence/fixed-point.test.ts`
+- `packages/classification-core/src/persistence/index.ts`
+- `packages/classification-core/src/persistence/invariant-error.ts`
+- `packages/classification-core/src/persistence/legacy-lineage.test.ts`
+- `packages/classification-core/src/persistence/legacy-lineage.ts`
+- `packages/classification-core/src/persistence/limits.ts`
+- `packages/classification-core/src/persistence/model-migrations.test.ts`
+- `packages/classification-core/src/persistence/model-migrations.ts`
+- `packages/classification-core/src/persistence/plain-data.test.ts`
+- `packages/classification-core/src/persistence/plain-data.ts`
+- `packages/classification-core/src/persistence/repair.test.ts`
+- `packages/classification-core/src/persistence/repair.ts`
+- `packages/classification-core/src/persistence/restore.test.ts`
+- `packages/classification-core/src/persistence/restore.ts`
+- `packages/classification-core/src/persistence/resume.test.ts`
+- `packages/classification-core/src/persistence/resume.ts`
+- `packages/classification-core/src/persistence/schema-migrations.test.ts`
+- `packages/classification-core/src/persistence/schema-migrations.ts`
+- `packages/classification-core/src/persistence/test-fixtures.ts`
+- `tools/parity/fixtures/persistence/legacy-unversioned/cases.json`
+- `tools/parity/fixtures/persistence/legacy-unversioned/manifest.json`
+- `tools/parity/persistence/contracts.test.ts`
+- `tools/parity/persistence/contracts.ts`
+- `tools/parity/persistence/extract.ts`
+- `tools/parity/persistence/extractor.test.ts`
+- `tools/parity/persistence/extractor.ts`
+- `tools/parity/persistence/instrumentation.test.ts`
+- `tools/parity/persistence/legacy-instrumentation.patch`
+- `tools/parity/persistence/migration-contract.test.ts`
+- `tools/parity/persistence/seeds.json`
+- `tools/parity/persistence/verify-fixtures.test.ts`
+- `tools/parity/persistence/verify-fixtures.ts`
+
+- Persistence fixture manifest hash: `71eac8596e3e79b04b26c8dde64e7c2a0df247383de851eb8ed33dd4928dd7fd`
+
+### Implementation paths
+
+- `packages/classification-core/src/persistence/**`
+- `packages/classification-core/src/contracts/diagnostic-codes.ts`
+- `packages/classification-core/src/contracts/model.ts`
+- `packages/classification-core/src/contracts/provenance.ts`
+- `packages/classification-core/src/index.ts`
+- `packages/classification-core/src/index.test.ts`
+- `tools/parity/persistence/**`
+- `tools/parity/fixtures/persistence/**`
+
+### Verification paths
+
+- `.github/workflows/ci.yml`
+- `package.json`
+- `package-lock.json`
+- `tools/acceptance/**`
+- `tools/documentation/**`
+- `tools/migration/**`
+- `tools/validation/check-runtime-imports.ts`
+- `tools/validation/check-runtime-imports.test.ts`
+
+### Acceptance metadata paths
+
+- `docs/classification/index.md`
+- `docs/classification/manifest.json`
+- `docs/migration/ledger.json`
+- `docs/migration/ledger.md`
+
+### Accepted Batch 2B boundary
+
+- Accepted implementation SHA: `30b71e3305b0e48a7c77e4869e2411c17941ebb8`
+- Accepted metadata SHA: `6fba4c0dc384d3cfa27b627db6ae373f56c8b6d4`
+
+#### Accepted metadata paths
+
+- `docs/classification/index.md`
+- `docs/classification/manifest.json`
+- `docs/migration/ledger.json`
+- `docs/migration/ledger.md`
+
+#### Accepted boundary verification
+
+- `batch2b-acceptance-boundary-remote-ci`: `GitHub Actions CI / verify` — passed; the exact accepted metadata commit passed Node 24 CI
+  - Commit: `6fba4c0dc384d3cfa27b627db6ae373f56c8b6d4`
+  - Run: https://github.com/AnsonHui6040/ramen-style-today-next/actions/runs/29411764507
+
+### Boundary maintenance
+
+- Status: `complete`
+- Boundary maintenance SHA: `28fb8179046d3165f633337b242c7f27df69b2d1`
+
+#### Boundary maintenance paths
+
+- `tools/migration/ledger-schema.ts`
+- `tools/migration/check-ledger.ts`
+- `tools/migration/ledger-check.ts`
+- `tools/migration/ledger-check.test.ts`
+- `tools/migration/render-ledger.ts`
+- `tools/migration/render-ledger.test.ts`
+- `tools/migration/record-ci.ts`
+- `tools/migration/record-ci.test.ts`
+- `tools/acceptance/verify-acceptance.ts`
+- `tools/acceptance/verify-acceptance.test.ts`
+
+#### Boundary maintenance verification
+
+- `batch2b-boundary-maintenance-local-verify`: `npm run verify` — passed; all approved Batch 2B boundary-maintenance gates passed
+- `batch2b-boundary-maintenance-remote-ci`: `GitHub Actions CI / verify` — passed; the pushed boundary-maintenance candidate completed Node 24 CI
+  - Commit: `28fb8179046d3165f633337b242c7f27df69b2d1`
+  - Run: https://github.com/AnsonHui6040/ramen-style-today-next/actions/runs/29432576692
+
+### Persistence identity maintenance
+
+- Status: `complete`
+- Change SHA: `2f445f99de924f5ba428967ff68869d4d46b593f`
+- Change parent SHA: `1adc6b54decc08e11bdc03f9665a8f82033fb126`
+- Accepted fixture manifest hash: `6c697167052690a8b01830fbceada056e1cbb39879fc879c34394e84e2237226`
+- Maintained fixture manifest hash: `71eac8596e3e79b04b26c8dde64e7c2a0df247383de851eb8ed33dd4928dd7fd`
+- Cases hash: `c97bb63d57773c3dec0db9eaa43b94fb4a08c40b4bfa17139746048e7370bf89`
+- Accepted extractor hash: `4efdee45410516ead5e39dcb3db6950453312221a89682e173772a36e05df12d`
+- Maintained extractor hash: `650552a696aa5f7a769fde01707427bf1d2f6ca1f10a1dcd4a919d1ad0799706`
+- Candidate SHA: `8378f8cf05a4756698f92f6fb2f49fb52782d712`
+- Remote evidence gate: `batch3a-remote-ci`
+
+#### Persistence identity maintenance paths
+
+- `tools/parity/fixtures/persistence/legacy-unversioned/manifest.json`
+
+#### Persistence identity maintenance verification
+
+- `batch2b-persistence-identity-maintenance-local-verify`: `npm run verify` — passed; the reviewed persistence identity payload passed the candidate gates
+
+### Verification
+
+- `batch2b-local-verify`: `npm run verify` — passed; all Batch 2B offline implementation and verification gates passed
+- `batch2b-remote-ci`: `GitHub Actions CI / verify` — passed; the exact Batch 2B implementation candidate passed Node 24 CI
+  - Commit: `30b71e3305b0e48a7c77e4869e2411c17941ebb8`
+  - Run: https://github.com/AnsonHui6040/ramen-style-today-next/actions/runs/29411281929
+
+## Batch 3A — complete
+
+- Behavior: `no-production-runtime-change`
+- Transformation: Legacy production style inventory normalized into canonical typed definitions and deterministically compiled to an immutable inert style model with offline observed-parity evidence.
+- Implementation SHA: `8378f8cf05a4756698f92f6fb2f49fb52782d712`
+
+### Legacy sources
+
+- `src/config/styles.ts`
+- `src/data/questions.json`
+- `src/data/styles.json`
+- `src/domain/schema.ts`
+- `src/domain/types.ts`
+- `src/lib/scoring/explainer.ts`
+- `src/lib/scoring/scorer.ts`
+
+### New owners
+
+- `docs/superpowers/plans/2026-07-15-batch-3a-style-compilation.md`
+- `docs/superpowers/specs/2026-07-15-batch-3a-style-compilation-design.md`
+- `packages/classification-core/src/compiler/styles/compile.test.ts`
+- `packages/classification-core/src/compiler/styles/compile.ts`
+- `packages/classification-core/src/compiler/styles/proof.test.ts`
+- `packages/classification-core/src/compiler/styles/proof.ts`
+- `packages/classification-core/src/compiler/styles/serialize.test.ts`
+- `packages/classification-core/src/compiler/styles/serialize.ts`
+- `packages/classification-core/src/compiler/styles/source-schema.test.ts`
+- `packages/classification-core/src/compiler/styles/source-schema.ts`
+- `packages/classification-core/src/compiler/styles/test-fixtures.ts`
+- `packages/classification-core/src/contracts/diagnostic.test.ts`
+- `packages/classification-core/src/contracts/style-model.ts`
+- `packages/classification-core/src/definitions/styles/aburasoba.ts`
+- `packages/classification-core/src/definitions/styles/chicken-chintan.ts`
+- `packages/classification-core/src/definitions/styles/chicken-paitan.ts`
+- `packages/classification-core/src/definitions/styles/definitions.test.ts`
+- `packages/classification-core/src/definitions/styles/duck-chintan.ts`
+- `packages/classification-core/src/definitions/styles/duck-paitan.ts`
+- `packages/classification-core/src/definitions/styles/gyokai-tsukemen.ts`
+- `packages/classification-core/src/definitions/styles/gyokai.ts`
+- `packages/classification-core/src/definitions/styles/hakata.ts`
+- `packages/classification-core/src/definitions/styles/iekei.ts`
+- `packages/classification-core/src/definitions/styles/index.ts`
+- `packages/classification-core/src/definitions/styles/jiro.ts`
+- `packages/classification-core/src/definitions/styles/konbusui-tsukemen.ts`
+- `packages/classification-core/src/definitions/styles/miso.ts`
+- `packages/classification-core/src/definitions/styles/sapporo.ts`
+- `packages/classification-core/src/definitions/styles/shellfish-dashi.ts`
+- `packages/classification-core/src/definitions/styles/shio-chintan.ts`
+- `packages/classification-core/src/definitions/styles/shoyu-chintan.ts`
+- `packages/classification-core/src/definitions/styles/taiwan-mazesoba.ts`
+- `packages/classification-core/src/definitions/styles/taxonomy.ts`
+- `packages/classification-core/src/definitions/styles/tonkotsu.ts`
+- `packages/classification-core/src/generated/style-model.ts`
+- `packages/classification-core/src/style-model.ts`
+- `tools/parity/fixtures/styles/legacy-v1/cases.json`
+- `tools/parity/fixtures/styles/legacy-v1/manifest.json`
+- `tools/parity/styles/contracts.test.ts`
+- `tools/parity/styles/contracts.ts`
+- `tools/parity/styles/extract.ts`
+- `tools/parity/styles/extractor.test.ts`
+- `tools/parity/styles/extractor.ts`
+- `tools/parity/styles/legacy-instrumentation.patch`
+- `tools/parity/styles/parity.test.ts`
+- `tools/parity/styles/parity.ts`
+- `tools/parity/styles/seeds.json`
+- `tools/parity/styles/verify-fixtures.test.ts`
+- `tools/parity/styles/verify-fixtures.ts`
+- `tools/styles/generate-style-model.test.ts`
+- `tools/styles/generate-style-model.ts`
+
+- Style fixture manifest hash: `fa1a4714a77ce70489b56c54b82a812b28cd18dbc31a668a62ae51cc12e9586b`
+
+### Implementation paths
+
+- `docs/superpowers/specs/2026-07-15-batch-3a-style-compilation-design.md`
+- `docs/superpowers/plans/2026-07-15-batch-3a-style-compilation.md`
+- `packages/classification-core/package.json`
+- `packages/classification-core/src/compiler/compile.ts`
+- `packages/classification-core/src/compiler/compile.test.ts`
+- `packages/classification-core/src/compiler/collector.ts`
+- `packages/classification-core/src/compiler/collector.test.ts`
+- `packages/classification-core/src/compiler/index.ts`
+- `packages/classification-core/src/compiler/parse.ts`
+- `packages/classification-core/src/compiler/parse.test.ts`
+- `packages/classification-core/src/compiler/source-schema.ts`
+- `packages/classification-core/src/compiler/styles/**`
+- `packages/classification-core/src/contracts/diagnostic-codes.ts`
+- `packages/classification-core/src/contracts/diagnostic.ts`
+- `packages/classification-core/src/contracts/diagnostic.test.ts`
+- `packages/classification-core/src/contracts/model.ts`
+- `packages/classification-core/src/contracts/provenance.ts`
+- `packages/classification-core/src/contracts/style-model.ts`
+- `packages/classification-core/src/definitions/classification.ts`
+- `packages/classification-core/src/definitions/styles/**`
+- `packages/classification-core/src/definitions/synthetic.ts`
+- `packages/classification-core/src/generated/style-model.ts`
+- `packages/classification-core/src/index.ts`
+- `packages/classification-core/src/index.test.ts`
+- `packages/classification-core/src/style-model.ts`
+- `tools/parity/styles/**`
+- `tools/parity/fixtures/styles/**`
+- `tools/styles/**`
+
+### Verification paths
+
+- `package.json`
+- `tools/acceptance/**`
+- `tools/documentation/**`
+- `tools/migration/**`
+- `tools/validation/check-runtime-imports.ts`
+- `tools/validation/check-runtime-imports.test.ts`
+- `tools/validation/validate-classification.ts`
+
+### Acceptance metadata paths
+
+- `docs/classification/index.md`
+- `docs/classification/manifest.json`
+- `docs/migration/ledger.json`
+- `docs/migration/ledger.md`
+
+### Verification
+
+- `batch3a-local-verify`: `npm run verify` — passed; all Batch 3A local candidate gates passed
+- `batch3a-remote-ci`: `GitHub Actions CI / verify` — passed; the exact Batch 3A candidate passed canonical CI
+  - Commit: `8378f8cf05a4756698f92f6fb2f49fb52782d712`
+  - Run: https://github.com/AnsonHui6040/ramen-style-today-next/actions/runs/29532093331
+
+## Batch 3B — complete
+
+- Behavior: `no-production-runtime-change`
+- Transformation: Legacy production scoring policy and result projection compiled into deterministic integer-unit scoring with inert structured traces and frozen offline parity evidence.
+- Implementation SHA: `8807a18003a84039c99ae4a77b6f16fffc9dfe41`
+
+### Legacy sources
+
+- `src/data/questions.json`
+- `src/data/styles.json`
+- `src/lib/scoring/explainer.ts`
+- `src/lib/scoring/scorer.ts`
+
+### New owners
+
+- `docs/superpowers/plans/2026-07-17-batch-3b-scoring-trace.md`
+- `docs/superpowers/specs/2026-07-17-batch-3b-scoring-trace-design.md`
+- `packages/classification-core/src/classification-model.ts`
+- `packages/classification-core/src/compiler/classification/serialize.test.ts`
+- `packages/classification-core/src/compiler/classification/serialize.ts`
+- `packages/classification-core/src/compiler/scoring-policy/compile.test.ts`
+- `packages/classification-core/src/compiler/scoring-policy/compile.ts`
+- `packages/classification-core/src/compiler/scoring-policy/proof.test.ts`
+- `packages/classification-core/src/compiler/scoring-policy/proof.ts`
+- `packages/classification-core/src/compiler/scoring-policy/source-schema.test.ts`
+- `packages/classification-core/src/compiler/scoring-policy/source-schema.ts`
+- `packages/classification-core/src/contracts/scoring-policy.ts`
+- `packages/classification-core/src/contracts/scoring.ts`
+- `packages/classification-core/src/definitions/policies.test.ts`
+- `packages/classification-core/src/definitions/policies.ts`
+- `packages/classification-core/src/generated/classification-model.ts`
+- `packages/classification-core/src/scoring/adjustments.test.ts`
+- `packages/classification-core/src/scoring/adjustments.ts`
+- `packages/classification-core/src/scoring/answers.test.ts`
+- `packages/classification-core/src/scoring/answers.ts`
+- `packages/classification-core/src/scoring/confidence.test.ts`
+- `packages/classification-core/src/scoring/confidence.ts`
+- `packages/classification-core/src/scoring/contracts.test.ts`
+- `packages/classification-core/src/scoring/core.test.ts`
+- `packages/classification-core/src/scoring/core.ts`
+- `packages/classification-core/src/scoring/index.ts`
+- `packages/classification-core/src/scoring/invariants.test.ts`
+- `packages/classification-core/src/scoring/ranking.test.ts`
+- `packages/classification-core/src/scoring/ranking.ts`
+- `packages/classification-core/src/scoring/rules.test.ts`
+- `packages/classification-core/src/scoring/rules.ts`
+- `packages/classification-core/src/scoring/score.test.ts`
+- `packages/classification-core/src/scoring/score.ts`
+- `packages/classification-core/src/scoring/selection.test.ts`
+- `packages/classification-core/src/scoring/selection.ts`
+- `packages/classification-core/src/scoring/subtype.test.ts`
+- `packages/classification-core/src/scoring/subtype.ts`
+- `packages/classification-core/src/scoring/test-fixtures.ts`
+- `packages/classification-core/src/scoring/trace.test.ts`
+- `packages/classification-core/src/scoring/trace.ts`
+- `tools/parity/fixtures/scoring/legacy-v1/cases.json`
+- `tools/parity/fixtures/scoring/legacy-v1/manifest.json`
+- `tools/parity/scoring/contracts.test.ts`
+- `tools/parity/scoring/contracts.ts`
+- `tools/parity/scoring/extract.test.ts`
+- `tools/parity/scoring/extract.ts`
+- `tools/parity/scoring/extractor.test.ts`
+- `tools/parity/scoring/extractor.ts`
+- `tools/parity/scoring/legacy-instrumentation.patch`
+- `tools/parity/scoring/parity.test.ts`
+- `tools/parity/scoring/parity.ts`
+- `tools/parity/scoring/seeds.json`
+- `tools/parity/scoring/verify-fixtures.test.ts`
+- `tools/parity/scoring/verify-fixtures.ts`
+- `tools/scoring/generate-classification-model.test.ts`
+- `tools/scoring/generate-classification-model.ts`
+- `tools/validation/validate-classification.test.ts`
+
+### Implementation paths
+
+- `docs/superpowers/specs/2026-07-17-batch-3b-scoring-trace-design.md`
+- `docs/superpowers/plans/2026-07-17-batch-3b-scoring-trace.md`
+- `packages/classification-core/src/contracts/scoring-policy.ts`
+- `packages/classification-core/src/contracts/scoring.ts`
+- `packages/classification-core/src/compiler/scoring-policy/**`
+- `packages/classification-core/src/compiler/classification/**`
+- `packages/classification-core/src/definitions/policies.ts`
+- `packages/classification-core/src/definitions/policies.test.ts`
+- `packages/classification-core/src/generated/classification-model.ts`
+- `packages/classification-core/src/classification-model.ts`
+- `packages/classification-core/src/scoring/**`
+- `tools/scoring/**`
+- `tools/parity/scoring/**`
+- `tools/parity/fixtures/scoring/**`
+- `packages/classification-core/src/compiler/compile.ts`
+- `packages/classification-core/src/compiler/compile.test.ts`
+- `packages/classification-core/src/compiler/source-schema.ts`
+- `packages/classification-core/src/compiler/parse.test.ts`
+- `packages/classification-core/src/compiler/index.ts`
+- `packages/classification-core/src/contracts/diagnostic-codes.ts`
+- `packages/classification-core/src/contracts/diagnostic.test.ts`
+- `packages/classification-core/src/contracts/model.ts`
+- `packages/classification-core/src/contracts/provenance.ts`
+- `packages/classification-core/src/definitions/classification.ts`
+- `packages/classification-core/src/definitions/synthetic.ts`
+- `packages/classification-core/src/index.ts`
+- `packages/classification-core/src/index.test.ts`
+
+### Verification paths
+
+- `package.json`
+- `.github/workflows/ci.yml`
+- `tools/acceptance/**`
+- `tools/documentation/**`
+- `tools/migration/**`
+- `tools/validation/check-runtime-imports.ts`
+- `tools/validation/check-runtime-imports.test.ts`
+- `tools/validation/validate-classification.ts`
+- `tools/validation/validate-classification.test.ts`
+
+### Acceptance metadata paths
+
+- `docs/classification/index.md`
+- `docs/classification/manifest.json`
+- `docs/migration/ledger.json`
+- `docs/migration/ledger.md`
+
+### Verification
+
+- `batch3b-local-verify`: `npm run verify` — passed; all Batch 3B local candidate gates passed
+- `batch3b-remote-ci`: `GitHub Actions CI / verify` — passed; the exact Batch 3B candidate passed canonical CI
+  - Commit: `8807a18003a84039c99ae4a77b6f16fffc9dfe41`
+  - Run: https://github.com/AnsonHui6040/ramen-style-today-next/actions/runs/29579704273
+
+## Batch 3C — complete
+
+- Behavior: `no-production-runtime-change`
+- Transformation: Legacy production exclusion blocking and result selection are compiled into a deterministic post-scoring eligibility policy with immutable structured decisions, warning facts, traces, and offline parity evidence.
+- Implementation SHA: `011df13ca4f87333db54d3386b26f5987ffa14b7`
+
+### Legacy sources
+
+- `src/App.tsx`
+- `src/config/styles.ts`
+- `src/data/questions.json`
+- `src/data/styles.json`
+- `src/domain/schema.ts`
+- `src/domain/types.ts`
+- `src/features/map/RamenFinderMap.tsx`
+- `src/features/results/ResultsPanel.tsx`
+- `src/lib/catalog/enricher.ts`
+- `src/lib/scoring/explainer.ts`
+- `src/lib/scoring/scorer.ts`
+
+### New owners
+
+- `docs/superpowers/specs/2026-07-17-batch-3c-eligibility-design.md`
+- `packages/classification-core/src/compiler/eligibility-policy/compile.test.ts`
+- `packages/classification-core/src/compiler/eligibility-policy/compile.ts`
+- `packages/classification-core/src/compiler/eligibility-policy/proof.ts`
+- `packages/classification-core/src/compiler/eligibility-policy/source-schema.ts`
+- `packages/classification-core/src/contracts/eligibility-policy.ts`
+- `packages/classification-core/src/contracts/eligibility.ts`
+- `packages/classification-core/src/definitions/eligibility-policy.ts`
+- `packages/classification-core/src/eligibility/evaluate.test.ts`
+- `packages/classification-core/src/eligibility/evaluate.ts`
+- `packages/classification-core/src/eligibility/index.ts`
+- `tools/parity/eligibility/contracts.ts`
+- `tools/parity/eligibility/extract.ts`
+- `tools/parity/eligibility/parity.test.ts`
+- `tools/parity/eligibility/parity.ts`
+- `tools/parity/eligibility/seeds.json`
+- `tools/parity/eligibility/verify-fixtures.ts`
+- `tools/parity/fixtures/eligibility/legacy-v1/cases.json`
+- `tools/parity/fixtures/eligibility/legacy-v1/manifest.json`
+
+- Eligibility fixture manifest hash: `fb189722968020fb0aa8eb91674a94f5ee0448d910a786cd9021cb216e06706d`
+
+### Implementation paths
+
+- `docs/superpowers/specs/2026-07-17-batch-3c-eligibility-design.md`
+- `packages/classification-core/src/compiler/eligibility-policy/**`
+- `packages/classification-core/src/contracts/eligibility-policy.ts`
+- `packages/classification-core/src/contracts/eligibility.ts`
+- `packages/classification-core/src/definitions/eligibility-policy.ts`
+- `packages/classification-core/src/eligibility/**`
+- `tools/parity/eligibility/**`
+- `tools/parity/fixtures/eligibility/**`
+- `packages/classification-core/src/compiler/classification/**`
+- `packages/classification-core/src/compiler/compile.ts`
+- `packages/classification-core/src/compiler/compile.test.ts`
+- `packages/classification-core/src/compiler/source-schema.ts`
+- `packages/classification-core/src/compiler/parse.test.ts`
+- `packages/classification-core/src/compiler/scoring-policy/compile.ts`
+- `packages/classification-core/src/compiler/scoring-policy/proof.ts`
+- `packages/classification-core/src/contracts/diagnostic-codes.ts`
+- `packages/classification-core/src/contracts/model.ts`
+- `packages/classification-core/src/contracts/provenance.ts`
+- `packages/classification-core/src/definitions/classification.ts`
+- `packages/classification-core/src/generated/classification-model.ts`
+- `packages/classification-core/src/scoring/score.ts`
+- `packages/classification-core/src/index.ts`
+- `packages/classification-core/src/index.test.ts`
+- `packages/classification-core/src/compiler/styles/serialize.test.ts`
+
+### Verification paths
+
+- `package.json`
+- `tools/acceptance/**`
+- `tools/documentation/**`
+- `tools/migration/**`
+- `tools/validation/check-runtime-imports.ts`
+- `tools/validation/check-runtime-imports.test.ts`
+- `tools/validation/validate-classification.ts`
+- `tools/validation/validate-classification.test.ts`
+
+### Acceptance metadata paths
+
+- `docs/classification/index.md`
+- `docs/classification/manifest.json`
+- `docs/migration/ledger.json`
+- `docs/migration/ledger.md`
+
+### Verification
+
+- `batch3c-local-verify`: `npm run verify` — passed; all Batch 3C local candidate gates passed
+- `batch3c-remote-ci`: `GitHub Actions CI / verify` — passed; the exact Batch 3C candidate passed canonical CI
+  - Commit: `011df13ca4f87333db54d3386b26f5987ffa14b7`
+  - Run: https://github.com/AnsonHui6040/ramen-style-today-next/actions/runs/29598120984
+
+## Batch Data — in-progress
+
+- Behavior: `shop-json-byte-identical-v2-events-local-only-no-deployment`
+- Transformation: Shop data moves to per-county Excel workbooks (shop-finder sheet structure) that build the legacy region JSON byte for byte with a dependency-free XLSX layer and a strict validator; the legacy 30 Taichung shops are the only published shops. Intentionally omitted: shop-finder's 31 simulated Taichung shops and its placeholder shops_manual_add / shops_ai_raw rows (other counties keep district seeds only). Adds the v2 quiz event contract (8-question catalog generated from classification-core, ID-only payloads, per-run random IDs, no free text) with a no-op-by-default tracker; ports the analytics dashboard to the v2 schema (v1 39-question events stay archived and are not converted); adds a temporary local SQLite database and a 127.0.0.1-only collector for testing.
+
+### Legacy sources
+
+- `AnsonHui6040/ramen-analytics@2241dbc9426f929d37d10e8bbd51188bf27219a7:next.config.mjs (static export settings)`
+- `AnsonHui6040/ramen-analytics@2241dbc9426f929d37d10e8bbd51188bf27219a7:scripts/export-dynamodb-events.mjs (rewritten with paging and v2 filtering)`
+- `AnsonHui6040/ramen-analytics@2241dbc9426f929d37d10e8bbd51188bf27219a7:src/** (dashboard structure; rewritten for the v2 schema and 8-question catalog)`
+- `AnsonHui6040/ramen-shop-finder@238ac3476d3639344a5e1e62510277be7b25e539:data/excel/*.xlsx (sheet structure, district_area_seed rows and meta owner notes only)`
+- `AnsonHui6040/ramen-shop-finder@238ac3476d3639344a5e1e62510277be7b25e539:data/style/type-profiles.json (16 finder codes; identical to the legacy copy)`
+- `AnsonHui6040/ramen-shop-finder@238ac3476d3639344a5e1e62510277be7b25e539:docs/tracking.js (event ideas only; replaced by the v2 contract)`
+- `AnsonHui6040/ramen-shop-finder@238ac3476d3639344a5e1e62510277be7b25e539:scripts/build-data.mjs (validation rules, rewritten in tools/shops)`
+- `AnsonHui6040/ramen-style-today@eebf00b7ddfbbe6f01ff598e57f1e17197068a37:public/ramen-map/data/*.json (22 region files, meta.json, type-profiles.json; canonical shop data, reproduced byte for byte)`
+
+### New owners
+
+- `apps/analytics/next.config.mjs`
+- `apps/analytics/package.json`
+- `apps/analytics/scripts/export-dynamodb-events.test.ts`
+- `apps/analytics/scripts/export-dynamodb-events.ts`
+- `apps/analytics/src/app/globals.css`
+- `apps/analytics/src/app/layout.tsx`
+- `apps/analytics/src/app/page.tsx`
+- `apps/analytics/src/components/charts.tsx`
+- `apps/analytics/src/components/dashboard.tsx`
+- `apps/analytics/src/lib/dataset.ts`
+- `apps/analytics/src/lib/format.ts`
+- `apps/analytics/src/lib/load-csv.ts`
+- `apps/analytics/src/lib/view.test.ts`
+- `apps/analytics/src/lib/view.ts`
+- `apps/analytics/tsconfig.json`
+- `data/shops/excel/01-taipei.xlsx`
+- `data/shops/excel/02-new-taipei.xlsx`
+- `data/shops/excel/03-taoyuan.xlsx`
+- `data/shops/excel/04-taichung.xlsx`
+- `data/shops/excel/05-tainan.xlsx`
+- `data/shops/excel/06-kaohsiung.xlsx`
+- `data/shops/excel/07-keelung.xlsx`
+- `data/shops/excel/08-hsinchu-city.xlsx`
+- `data/shops/excel/09-hsinchu.xlsx`
+- `data/shops/excel/10-miaoli.xlsx`
+- `data/shops/excel/11-changhua.xlsx`
+- `data/shops/excel/12-nantou.xlsx`
+- `data/shops/excel/13-yunlin.xlsx`
+- `data/shops/excel/14-chiayi-city.xlsx`
+- `data/shops/excel/15-chiayi.xlsx`
+- `data/shops/excel/16-pingtung.xlsx`
+- `data/shops/excel/17-yilan.xlsx`
+- `data/shops/excel/18-hualien.xlsx`
+- `data/shops/excel/19-taitung.xlsx`
+- `data/shops/excel/20-penghu.xlsx`
+- `data/shops/excel/21-kinmen.xlsx`
+- `data/shops/excel/22-lienchiang.xlsx`
+- `data/shops/generated/changhua.json`
+- `data/shops/generated/chiayi-city.json`
+- `data/shops/generated/chiayi.json`
+- `data/shops/generated/hsinchu-city.json`
+- `data/shops/generated/hsinchu.json`
+- `data/shops/generated/hualien.json`
+- `data/shops/generated/kaohsiung.json`
+- `data/shops/generated/keelung.json`
+- `data/shops/generated/kinmen.json`
+- `data/shops/generated/lienchiang.json`
+- `data/shops/generated/meta.json`
+- `data/shops/generated/miaoli.json`
+- `data/shops/generated/nantou.json`
+- `data/shops/generated/new-taipei.json`
+- `data/shops/generated/penghu.json`
+- `data/shops/generated/pingtung.json`
+- `data/shops/generated/taichung.json`
+- `data/shops/generated/tainan.json`
+- `data/shops/generated/taipei.json`
+- `data/shops/generated/taitung.json`
+- `data/shops/generated/taoyuan.json`
+- `data/shops/generated/type-profiles.json`
+- `data/shops/generated/yilan.json`
+- `data/shops/generated/yunlin.json`
+- `data/shops/legacy-baseline.json`
+- `data/shops/publish.json`
+- `data/shops/type-profiles.json`
+- `docs/superpowers/specs/2026-12-06-data-analytics-events-design.md`
+- `packages/quiz-events/package.json`
+- `packages/quiz-events/scripts/generate-catalog.ts`
+- `packages/quiz-events/src/build.ts`
+- `packages/quiz-events/src/catalog.test.ts`
+- `packages/quiz-events/src/catalog.ts`
+- `packages/quiz-events/src/contract.ts`
+- `packages/quiz-events/src/csv.test.ts`
+- `packages/quiz-events/src/csv.ts`
+- `packages/quiz-events/src/generated/catalog.ts`
+- `packages/quiz-events/src/index.ts`
+- `packages/quiz-events/src/testing/fixtures.ts`
+- `packages/quiz-events/src/testing/index.ts`
+- `packages/quiz-events/src/testing/synthetic.ts`
+- `packages/quiz-events/src/tracker.test.ts`
+- `packages/quiz-events/src/tracker.ts`
+- `packages/quiz-events/src/validate.test.ts`
+- `packages/quiz-events/src/validate.ts`
+- `packages/quiz-events/tsconfig.json`
+- `tools/db/cli.ts`
+- `tools/db/collector.ts`
+- `tools/db/database.ts`
+- `tools/db/db.test.ts`
+- `tools/db/schema.ts`
+- `tools/shops/cli.ts`
+- `tools/shops/diagnostics.ts`
+- `tools/shops/legacy-import.ts`
+- `tools/shops/normalize.ts`
+- `tools/shops/pipeline.test.ts`
+- `tools/shops/pipeline.ts`
+- `tools/shops/publish.ts`
+- `tools/shops/schema.ts`
+- `tools/shops/validate.ts`
+- `tools/shops/xlsx/workbook.test.ts`
+- `tools/shops/xlsx/workbook.ts`
+- `tools/shops/xlsx/xml.ts`
+- `tools/shops/xlsx/zip.ts`
+
+### Verification
+
+- `data-events-pipeline`: `npx vitest run tools/db` — passed; Synthetic v2 events posted to the local collector, stored in SQLite, exported as CSV and parsed by the analytics dashboard reproduce run, completion, feedback, rating, style and finder counts computed directly from the generator.
+- `data-shops-check`: `npm run shops:check` — passed; 22 workbooks, 30 published shops, 24 generated files; 0 errors, 1 warning (OpenStreetMap node/8535099625 cited by tcg-north-tsunzanro and tcg-north-hajimen-enji).
+- `data-shops-legacy-parity`: `npm run shops:parity -- --legacy-dir ../ramen-style-today/public/ramen-map/data` — passed; 24/24 generated files byte-identical to ramen-style-today@eebf00b public/ramen-map/data (sha256 baseline and direct byte comparison); still identical after a LibreOffice open/save round trip of all 22 workbooks.
+
+## Batch Parity — in-progress
+
+- Behavior: `legacy-visible-classification-parity-restored`
+- Transformation: Restores legacy displayed confidence, low-confidence, and click-order behaviour after eligibility, adds a public batch evaluator, and proves every valid legacy answer set under every effective exclusion class (and the flow, selection, and restore surfaces) against the frozen legacy app with frozen per-chunk digests.
+
+### Legacy sources
+
+- `src/App.tsx`
+- `src/config/catalog.ts`
+- `src/config/questions.ts`
+- `src/config/styles.ts`
+- `src/data/catalog.json`
+- `src/data/questions.json`
+- `src/data/styles.json`
+- `src/domain/catalog.ts`
+- `src/domain/questionRules.ts`
+- `src/domain/schema.ts`
+- `src/domain/types.ts`
+- `src/i18n.ts`
+- `src/lib/catalog/enricher.ts`
+- `src/lib/scoring/explainer.ts`
+- `src/lib/scoring/scorer.ts`
+
+### New owners
+
+- `docs/superpowers/specs/2026-12-06-exhaustive-legacy-parity-design.md`
+- `packages/classification-core/src/evaluator/create.test.ts`
+- `packages/classification-core/src/evaluator/create.ts`
+- `packages/classification-core/src/evaluator/index.ts`
+- `tools/parity/exhaustive/evaluate-chunk.ts`
+- `tools/parity/exhaustive/exhaustive.test.ts`
+- `tools/parity/exhaustive/fixture.ts`
+- `tools/parity/exhaustive/legacy-oracle.ts`
+- `tools/parity/exhaustive/projection.ts`
+- `tools/parity/exhaustive/run.ts`
+- `tools/parity/exhaustive/space.ts`
+- `tools/parity/exhaustive/worker.ts`
+- `tools/parity/fixtures/exhaustive/legacy-digests.json`
+- `tools/parity/fixtures/legacy-flow/legacy-flow-digests.json`
+- `tools/parity/legacy-flow/classify.ts`
+- `tools/parity/legacy-flow/codex-engine.ts`
+- `tools/parity/legacy-flow/codex-restore.ts`
+- `tools/parity/legacy-flow/compare.ts`
+- `tools/parity/legacy-flow/engine.ts`
+- `tools/parity/legacy-flow/fixture.ts`
+- `tools/parity/legacy-flow/legacy-engine.ts`
+- `tools/parity/legacy-flow/legacy-flow.test.ts`
+- `tools/parity/legacy-flow/legacy-restore.ts`
+- `tools/parity/legacy-flow/restore-classify.ts`
+- `tools/parity/legacy-flow/restore-scenarios.ts`
+- `tools/parity/legacy-flow/run.ts`
+- `tools/parity/legacy-flow/scenarios.ts`
+
+### Verification
+
+- Pending.
+
+## Batch Web — in-progress
+
+- Behavior: `internal-runnable-product-no-acceptance-promotion`
+- Transformation: Introduces the first internal runnable Web product slice over accepted public classification runtime contracts, and restores legacy (ramen-style-today@eebf00b) user-visible parity in zh-TW, English and Japanese: stable-ID message catalogs, legacy questionnaire semantics with click order, a versioned web state envelope that reads but never writes the legacy state key, results with web-adapter confidence until the core reports post-exclusion values, the migrated catalog, and the Leaflet Finder with the 18-style to 16-code bridge. The 24 legacy Finder data files are copied byte-for-byte into apps/web/public/ramen-map/data (SHA-256 taichung.json 418b9577db81cbff2b3f8e03906e6839fe72dd27e76baab7f93a965116ef3012, meta.json 0a87c85cc50c329aa9d4899508b838b6b05443b9b8c9444722dabc86283fc8b3, type-profiles.json 4d443950e633849a15aa1ed09795c00a36f86bb543d42b426faef8881d299b49); no shop record is changed.
+
+### Legacy sources
+
+- `public/ramen-map/data/*.json`
+- `src/App.tsx`
+- `src/config/catalog.ts`
+- `src/config/styles.ts`
+- `src/data/catalog.json`
+- `src/data/questions.json`
+- `src/data/styles.json`
+- `src/domain/catalog.ts`
+- `src/domain/ramenMap.ts`
+- `src/domain/schema.ts`
+- `src/features/map/RamenFinderMap.tsx`
+- `src/features/map/mapPopupContent.ts`
+- `src/features/questionnaire/QuestionStep.tsx`
+- `src/features/results/ResultsPanel.tsx`
+- `src/i18n.ts`
+- `src/lib/catalog/enricher.ts`
+- `vite.config.ts`
+
+### New owners
+
+- `.github/workflows/pages.yml`
+- `apps/web/.openai/hosting.json`
+- `apps/web/e2e/legacy-parity.spec.ts`
+- `apps/web/e2e/legacy-side-by-side.spec.ts`
+- `apps/web/e2e/support.ts`
+- `apps/web/index.html`
+- `apps/web/package.json`
+- `apps/web/playwright.config.ts`
+- `apps/web/public/favicon.svg`
+- `apps/web/public/ramen-map/data/changhua.json`
+- `apps/web/public/ramen-map/data/chiayi-city.json`
+- `apps/web/public/ramen-map/data/chiayi.json`
+- `apps/web/public/ramen-map/data/hsinchu-city.json`
+- `apps/web/public/ramen-map/data/hsinchu.json`
+- `apps/web/public/ramen-map/data/hualien.json`
+- `apps/web/public/ramen-map/data/kaohsiung.json`
+- `apps/web/public/ramen-map/data/keelung.json`
+- `apps/web/public/ramen-map/data/kinmen.json`
+- `apps/web/public/ramen-map/data/lienchiang.json`
+- `apps/web/public/ramen-map/data/meta.json`
+- `apps/web/public/ramen-map/data/miaoli.json`
+- `apps/web/public/ramen-map/data/nantou.json`
+- `apps/web/public/ramen-map/data/new-taipei.json`
+- `apps/web/public/ramen-map/data/penghu.json`
+- `apps/web/public/ramen-map/data/pingtung.json`
+- `apps/web/public/ramen-map/data/taichung.json`
+- `apps/web/public/ramen-map/data/tainan.json`
+- `apps/web/public/ramen-map/data/taipei.json`
+- `apps/web/public/ramen-map/data/taitung.json`
+- `apps/web/public/ramen-map/data/taoyuan.json`
+- `apps/web/public/ramen-map/data/type-profiles.json`
+- `apps/web/public/ramen-map/data/yilan.json`
+- `apps/web/public/ramen-map/data/yunlin.json`
+- `apps/web/sites-worker.js`
+- `apps/web/src/App.test.tsx`
+- `apps/web/src/App.tsx`
+- `apps/web/src/analytics.test.ts`
+- `apps/web/src/analytics.ts`
+- `apps/web/src/catalog-adapter.test.ts`
+- `apps/web/src/catalog-adapter.ts`
+- `apps/web/src/components/AppHeader.tsx`
+- `apps/web/src/components/IntroPanel.tsx`
+- `apps/web/src/components/QuestionStep.tsx`
+- `apps/web/src/components/ResultsPanel.tsx`
+- `apps/web/src/components/StatePanel.tsx`
+- `apps/web/src/confidence-adapter.ts`
+- `apps/web/src/finder-adapter.test.ts`
+- `apps/web/src/finder-adapter.ts`
+- `apps/web/src/finder/FinderMap.test.tsx`
+- `apps/web/src/finder/FinderMap.tsx`
+- `apps/web/src/finder/finder-data.test.ts`
+- `apps/web/src/finder/finder-data.ts`
+- `apps/web/src/finder/popup.ts`
+- `apps/web/src/fixtures/legacy-results.json`
+- `apps/web/src/i18n/locales.ts`
+- `apps/web/src/i18n/message-types.ts`
+- `apps/web/src/i18n/messages-en.ts`
+- `apps/web/src/i18n/messages-ja.ts`
+- `apps/web/src/i18n/messages-zh-TW.ts`
+- `apps/web/src/i18n/messages.test.ts`
+- `apps/web/src/i18n/messages.ts`
+- `apps/web/src/main.tsx`
+- `apps/web/src/questionnaire.ts`
+- `apps/web/src/quiz-session.test.ts`
+- `apps/web/src/quiz-session.ts`
+- `apps/web/src/results-presentation.test.ts`
+- `apps/web/src/results-presentation.ts`
+- `apps/web/src/rl-parity.css`
+- `apps/web/src/rl-theme.css`
+- `apps/web/src/routes.test.ts`
+- `apps/web/src/routes.ts`
+- `apps/web/src/runtime.ts`
+- `apps/web/src/styles.css`
+- `apps/web/src/web-persistence.test.ts`
+- `apps/web/src/web-persistence.ts`
+- `apps/web/tsconfig.json`
+- `apps/web/vite.config.ts`
+- `docs/superpowers/specs/2026-12-06-web-legacy-parity-design.md`
+
+### Verification
+
+- Pending.
