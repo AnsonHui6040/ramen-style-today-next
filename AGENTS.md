@@ -6,7 +6,7 @@ This monorepo replaces the low-level architecture of `ramen-style-today` through
 
 ## Current phase
 
-Batch 1 is complete and Batch 2A is in progress under its approved question-flow specification. Production questions and the pure flow compiler/runtime are now owned here; styles and scoring remain synthetic, and persistence, catalog, Finder, React integration, and production cutover remain outside this batch. Use the generated [classification index](docs/classification/index.md), [machine manifest](docs/classification/manifest.json), and [change map](docs/classification/change-map.md) before edits. Run `npm run verify` before every handoff.
+Batches 0 through 3C are complete. The Web, Data and Parity batches are implemented and verified but remain in progress until an approved production cutover. The three source repositories (`ramen-style-today`, `ramen-shop-finder`, `ramen-analytics`) are consolidated here; the legacy repository at `eebf00b` remains the behavioural baseline and stays untouched. Use the generated [classification index](docs/classification/index.md), [machine manifest](docs/classification/manifest.json), and [change map](docs/classification/change-map.md) before edits. Run `npm run verify` before every handoff, and run `npm run parity:exhaustive:check` after any classification change.
 
 ## Source-of-truth hierarchy
 
